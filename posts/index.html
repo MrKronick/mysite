@@ -166,24 +166,58 @@
     .loader { text-align: center; padding: 3rem; color: #b388ff; font-size: 1.2rem; }
     .no-posts { text-align: center; padding: 3rem; color: #7a7f9a; font-size: 1.1rem; }
 
+    /* ПЛАШКА КОПИРОВАНИЯ */
+    .copy-toast {
+        position: fixed;
+        bottom: -100px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(108, 99, 255, 0.95);
+        color: #fff;
+        padding: 0.8rem 2rem;
+        border-radius: 3rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        z-index: 100005;
+        transition: bottom 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.4s ease;
+        opacity: 0;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 10px 30px rgba(108, 99, 255, 0.4);
+        border: 1px solid rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+    }
+    .copy-toast.visible {
+        bottom: 2rem;
+        opacity: 1;
+    }
     @media (max-width: 768px) {
-      .container { padding: 1.5rem; }
-      .post-card { padding: 2rem 1.5rem; border-radius: 1.2rem; }
-      .post-title { font-size: 1.6rem; }
-      header { flex-direction: column; text-align: center; margin-bottom: 2rem; }
-      .header-right { justify-content: center; width: 100%; }
-      .post-actions { flex-direction: column; align-items: flex-start; gap: 1rem; }
-      .new-posts-pill { top: 20px; font-size: 0.85rem; padding: 0.7rem 1.3rem; }
-      .notify-banner { padding: 1.2rem; }
-      .notify-banner-content { flex-direction: column; text-align: center; gap: 0.8rem; }
-      .notify-actions { flex-direction: column; width: 100%; }
-      .notify-enable-btn { width: 100%; justify-content: center; }
+        .container { padding: 1.5rem; }
+        .post-card { padding: 2rem 1.5rem; border-radius: 1.2rem; }
+        .post-title { font-size: 1.6rem; }
+        header { flex-direction: column; text-align: center; margin-bottom: 2rem; }
+        .header-right { justify-content: center; width: 100%; }
+        .post-actions { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        .new-posts-pill { top: 20px; font-size: 0.85rem; padding: 0.7rem 1.3rem; }
+        .notify-banner { padding: 1.2rem; }
+        .notify-banner-content { flex-direction: column; text-align: center; gap: 0.8rem; }
+        .notify-actions { flex-direction: column; width: 100%; }
+        .notify-enable-btn { width: 100%; justify-content: center; }
+        .copy-toast { bottom: -100px; width: max-content; max-width: 90%; font-size: 0.85rem; padding: 0.7rem 1.5rem; }
+        .copy-toast.visible { bottom: 1rem; }
     }
   </style>
 </head>
 <body>
   <canvas id="bgCanvas"></canvas>
   
+  <!-- ПЛАШКА КОПИРОВАНИЯ -->
+  <div id="copy-toast" class="copy-toast">
+      <i class="fas fa-check-circle" style="margin-right: 8px;"></i>
+      <span id="copy-toast-text">Текст скопирован!</span>
+  </div>
+
   <button class="new-posts-pill" id="newPostsPill">
     <i class="fas fa-bell"></i>
     <span id="newPostsText">Новые посты</span>
@@ -252,8 +286,8 @@
         notify_connecting: "Подключаем...", views: "просмотров", min_read: "мин. чтения",
         cat_all: "Все", cat_news: "📰 Новости", cat_posts: "📝 Посты",
         badge_news: "Новость", badge_post: "Пост", no_posts_cat: "В этой категории пока пусто.",
-        link_copied: "Ссылка скопирована!",
-        read_more: "Читать далее", collapse: "Свернуть"
+        read_more: "Читать далее", collapse: "Свернуть",
+        copy_toast: "Текст скопирован!"
       },
       en: {
         page_title: "Posts", back_btn: "Back to Home", loading: "Loading...",
@@ -264,8 +298,8 @@
         notify_connecting: "Connecting...", views: "views", min_read: "min read",
         cat_all: "All", cat_news: "📰 News", cat_posts: "📝 Posts",
         badge_news: "News", badge_post: "Post", no_posts_cat: "No posts in this category yet.",
-        link_copied: "Link copied!",
-        read_more: "Read more", collapse: "Collapse"
+        read_more: "Read more", collapse: "Collapse",
+        copy_toast: "Text copied!"
       },
       zh: {
         page_title: "帖子", back_btn: "返回首页", loading: "加载中...",
@@ -276,8 +310,8 @@
         notify_connecting: "连接中...", views: "浏览", min_read: "分钟阅读",
         cat_all: "全部", cat_news: "📰 新闻", cat_posts: "📝 帖子",
         badge_news: "新闻", badge_post: "帖子", no_posts_cat: "此分类中暂时没有帖子。",
-        link_copied: "链接已复制！",
-        read_more: "阅读更多", collapse: "收起"
+        read_more: "阅读更多", collapse: "收起",
+        copy_toast: "文本已复制！"
       }
     };
 
@@ -303,6 +337,7 @@
     let pendingNewPosts = [];
     let pollTimer = null;
     let viewObserver = null;
+    let toastTimeout;
 
     function getViewerId() {
       let id = localStorage.getItem(VIEWER_ID_KEY);
@@ -313,6 +348,27 @@
       return id;
     }
     const viewerId = getViewerId();
+
+    // ФУНКЦИЯ ПОКАЗА ПЛАШКИ
+    function showCopyToast() {
+        const t = translations[currentLang] || translations.ru;
+        const toast = document.getElementById('copy-toast');
+        const toastText = document.getElementById('copy-toast-text');
+        if (!toast || !toastText) return;
+        
+        toastText.textContent = t.copy_toast;
+        toast.classList.add('visible');
+        
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            toast.classList.remove('visible');
+        }, 2500);
+    }
+
+    // СЛУШАТЕЛЬ КОПИРОВАНИЯ (CTRL+C И КОНТЕКСТНОЕ МЕНЮ)
+    document.addEventListener('copy', () => {
+        showCopyToast();
+    });
 
     function setupViewTracking() {
       if (viewObserver) viewObserver.disconnect();
@@ -474,12 +530,11 @@
       return time > 0 ? time : 1;
     }
 
-    // ИЗМЕНЕНО: теперь ссылка ведет на страницу постов
+    // ИЗМЕНЕНО: теперь вызывает showCopyToast
     window.sharePost = function(postId) {
       const url = `${window.location.origin}/posts/#post-${postId}`;
       navigator.clipboard.writeText(url).then(() => {
-        const t = translations[currentLang];
-        alert(t.link_copied);
+        showCopyToast();
       }).catch(err => {
         console.error('Ошибка копирования: ', err);
         prompt('Скопируйте ссылку:', url);
