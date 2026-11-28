@@ -555,6 +555,17 @@ Developer of CustomTPA</div>
       cookieBanner.classList.remove('visible');
     });
 
+    const VIEWER_ID_KEY = 'mrkronick_viewer_id';
+    function getViewerId() {
+      let id = localStorage.getItem(VIEWER_ID_KEY);
+      if (!id) {
+        id = 'v_' + Date.now() + '_' + Math.random().toString(36).substring(2, 15);
+        localStorage.setItem(VIEWER_ID_KEY, id);
+      }
+      return id;
+    }
+    const viewerId = getViewerId();
+
     const API_MODAL_URL = 'https://api.mrkronick.site';
 
     async function checkContentHash() {
@@ -565,10 +576,7 @@ Developer of CustomTPA</div>
       else if (hash.startsWith('#notify-')) { prefix = 'notify'; itemId = hash.replace('#notify-', ''); }
       else return;
 
-      if (prefix === 'notify' && localStorage.getItem(`seen_notify_${itemId}`) === 'true') {
-        history.replaceState(null, null, window.location.pathname);
-        return;
-      }
+      // УБРАЛИ ПРОВЕРКУ НА SEEN_NOTIFY, ЧТОБЫ ПОКАЗЫВАТЬ ВСЕГДА
 
       try {
         const res = await fetch(API_MODAL_URL + '/content/' + itemId);
@@ -615,7 +623,13 @@ Developer of CustomTPA</div>
           modal.querySelector('div').style.transform = 'scale(1)';
         }, 100);
 
-        if (prefix === 'notify') localStorage.setItem(`seen_notify_${itemId}`, 'true');
+        // ОТПРАВЛЯЕМ ПРОСМОТР
+        fetch(API_MODAL_URL + '/view', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ postId: itemId, viewerId })
+        }).catch(e => console.log('View error:', e));
+
       } catch (e) { console.error('Modal error:', e); }
     }
 
