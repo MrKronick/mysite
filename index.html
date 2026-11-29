@@ -216,6 +216,33 @@
         margin-bottom: 1rem;
     }
 
+    /* ПЛАШКА КОПИРОВАНИЯ */
+    .copy-toast {
+        position: fixed;
+        bottom: -100px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(108, 99, 255, 0.95);
+        color: #fff;
+        padding: 0.8rem 2rem;
+        border-radius: 3rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        z-index: 100005;
+        transition: bottom 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.4s ease;
+        opacity: 0;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 10px 30px rgba(108, 99, 255, 0.4);
+        border: 1px solid rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+    }
+    .copy-toast.visible {
+        bottom: 2rem;
+        opacity: 1;
+    }
+
     @media (max-width: 1024px) {
       #bgCanvas { display: none; }
       .name-letter { transform: none; filter: none; opacity: 1; }
@@ -255,6 +282,8 @@
       .redirect-popup-inner { padding: 2rem 1.4rem; }
       .redirect-popup-inner h3 { font-size: 1.25rem; }
       .redirect-popup-inner p { font-size: 0.92rem; }
+      .copy-toast { bottom: -100px; width: max-content; max-width: 90%; font-size: 0.85rem; padding: 0.7rem 1.5rem; }
+      .copy-toast.visible { bottom: 1rem; }
     }
 
     @media (max-width: 600px) { .sticky-socials { display: none; } }
@@ -270,6 +299,12 @@
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- ПЛАШКА КОПИРОВАНИЯ -->
+  <div id="copy-toast" class="copy-toast">
+      <i class="fas fa-check-circle" style="margin-right: 8px;"></i>
+      <span id="copy-toast-text">Text copied!</span>
+  </div>
 
   <div class="cookie-banner" id="cookieBanner">
     <div class="cookie-text" id="cookieText">
@@ -568,6 +603,27 @@ Developer of CustomTPA</div>
 
     const API_MODAL_URL = 'https://api.mrkronick.site';
 
+    // ФУНКЦИЯ ПОКАЗА ПЛАШКИ
+    function showCopyToast() {
+        const t = translations[currentLang] || translations.en;
+        const toast = document.getElementById('copy-toast');
+        const toastText = document.getElementById('copy-toast-text');
+        if (!toast || !toastText) return;
+        
+        toastText.textContent = t.copy_toast;
+        toast.classList.add('visible');
+        
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            toast.classList.remove('visible');
+        }, 2500);
+    }
+
+    // СЛУШАТЕЛЬ КОПИРОВАНИЯ (CTRL+C И КОНТЕКСТНОЕ МЕНЮ)
+    document.addEventListener('copy', () => {
+        showCopyToast();
+    });
+
     async function checkContentHash() {
       const hash = window.location.hash;
       let prefix = null, itemId = null;
@@ -668,6 +724,8 @@ Developer of CustomTPA</div>
       return outputArray;
     }
 
+    let toastTimeout;
+
     const translations = {
       ru: {
         title: "MrKronick — Официальный сайт | Александр Мочалов",
@@ -700,7 +758,8 @@ Developer of CustomTPA</div>
         offline_text: "У вас пропало интернет соединение, сайт будет работать оффлайн, и вы не сможете перейти по ссылкам, подключитесь к сети, чтобы всё заработало. А если какой-то сайт не открывается, воспользуйтесь VPN сервисом (желательно платным), иначе заблокированные сервисы в РФ попросту не откроются.",
         cookie_text: "Привет! Мы используем файлы cookie, чтобы сайт работал стабильно, запоминал твой язык и не сбрасывал настройки. Продолжая просмотр, ты соглашаешься с этим. Подробнее можно почитать <a href='cookies.html'>здесь</a>.",
         cookie_btn: "Принять",
-        modal_read_more: "Читать полностью"
+        modal_read_more: "Читать полностью",
+        copy_toast: "Текст скопирован!"
       },
       en: {
         title: "MrKronick — Official Website | Alexander Mochalov",
@@ -733,7 +792,8 @@ Developer of CustomTPA</div>
         offline_text: "Your internet connection was lost. The site will work offline and you won't be able to follow links. Reconnect to the network to make everything work again.",
         cookie_text: "Hey! We use cookies to keep the site running smoothly, remember your language, and save your settings. By continuing to browse, you agree to this. Read more <a href='cookies.html'>here</a>.",
         cookie_btn: "Accept",
-        modal_read_more: "Read full post"
+        modal_read_more: "Read full post",
+        copy_toast: "Text copied!"
       },
       zh: {
         title: "MrKronick — 官方网站 | 亚历山大·莫恰洛夫",
@@ -766,7 +826,8 @@ Developer of CustomTPA</div>
         offline_text: "网络连接已断开，网站将以离线模式工作，您将无法点击链接。请重新连接网络以恢复正常。",
         cookie_text: "嘿！我们使用 cookie 来保持网站平稳运行、记住您的语言并保存您的设置。继续浏览即表示您同意此操作。在此处了解更多信息 <a href='cookies.html'>在此处</a>。",
         cookie_btn: "接受",
-        modal_read_more: "阅读全文"
+        modal_read_more: "阅读全文",
+        copy_toast: "文本已复制！"
       }
     };
 
