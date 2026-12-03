@@ -18,98 +18,94 @@
   <style>
     * { margin:0; padding:0; box-sizing:border-box; }
     ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: #0a0a0f; }
-    ::-webkit-scrollbar-thumb { background: #6c63ff; border-radius: 10px; }
-    ::-webkit-scrollbar-thumb:hover { background: #b388ff; }
-    html { scrollbar-width: thin; scrollbar-color: #6c63ff #0a0a0f; }
+    ::-webkit-scrollbar-track { background: #0a0a0a; }
+    ::-webkit-scrollbar-thumb { background: #707070; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9a9a9a; }
+    html { scrollbar-width: thin; scrollbar-color: #707070 #0a0a0a; }
 
-    body { font-family: 'Inter', 'Noto Sans SC', sans-serif; background: #0a0a0f; color: #e8e9f0; line-height: 1.6; min-height: 100vh; overflow-x: hidden; position: relative; }
+    body { font-family: 'Inter', 'Noto Sans SC', sans-serif; background: #0a0a0a; color: #e9e9e9; line-height: 1.6; min-height: 100vh; overflow-x: hidden; position: relative; }
     html[lang="zh"] body { font-family: 'Noto Sans SC', 'Inter', sans-serif; }
     
-    #bgCanvas { position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:0; pointer-events:none; opacity:0.4; }
 
     .container { max-width: 900px; margin: 0 auto; padding: 2rem; position: relative; z-index: 2; }
     
     header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
-    .logo { font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:2.2rem; background: linear-gradient(135deg, #fff, #b388ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 15px rgba(179,136,255,0.7)); text-decoration: none; transition: transform 0.3s; }
+    .logo { font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:2.2rem; background: linear-gradient(135deg, #ffffff, #9a9a9a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 15px rgba(154,154,154,0.7)); text-decoration: none; transition: transform 0.3s; }
     .logo:hover { transform: scale(1.05); }
     
     .header-right { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .btn { background:rgba(108,99,255,0.2); border:1px solid rgba(108,99,255,0.5); padding:0.6rem 1.5rem; border-radius:3rem; color:white; text-decoration:none; font-weight:600; font-size: 0.9rem; transition: 0.3s; display: inline-flex; align-items: center; gap: 0.5rem; touch-action: manipulation; }
-    .btn:hover { background:#6c63ff; border-color:#6c63ff; box-shadow:0 10px 25px #6c63ffaa; transform: translateX(-3px); }
+    .btn { background:rgba(112,112,112,0.2); border:1px solid rgba(112,112,112,0.5); padding:0.6rem 1.5rem; border-radius:3rem; color:white; text-decoration:none; font-weight:600; font-size: 0.9rem; transition: 0.3s; display: inline-flex; align-items: center; gap: 0.5rem; touch-action: manipulation; }
+    .btn:hover { background:#707070; border-color:#707070; box-shadow:0 10px 25px #707070aa; transform: translateX(-3px); }
 
     .lang-switch { display: flex; gap: 0.4rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); border-radius: 3rem; padding: 0.3rem; backdrop-filter: blur(10px); }
-    .lang-btn { background: transparent; border: none; color: #cfc8ff; font-family: inherit; font-weight: 600; font-size: 0.9rem; padding: 0.5rem 1rem; border-radius: 3rem; transition: all 0.3s ease; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 0.4rem; touch-action: manipulation; cursor: pointer; }
-    .lang-btn:hover:not(.active) { background: rgba(108,99,255,0.2); color: #fff; }
-    .lang-btn.active { background: #6c63ff; color: #fff; box-shadow: 0 4px 15px #6c63ffaa; }
+    .lang-btn { background: transparent; border: none; color: #cdcdcd; font-family: inherit; font-weight: 600; font-size: 0.9rem; padding: 0.5rem 1rem; border-radius: 3rem; transition: all 0.3s ease; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 0.4rem; touch-action: manipulation; cursor: pointer; }
+    .lang-btn:hover:not(.active) { background: rgba(112,112,112,0.2); color: #ffffff; }
+    .lang-btn.active { background: #707070; color: #ffffff; box-shadow: 0 4px 15px #707070aa; }
     .lang-btn .flag { font-size: 1.05rem; line-height: 1; }
 
-    .page-title { font-size: 2.5rem; margin-bottom: 1.5rem; font-family: 'Space Grotesk', sans-serif; color: #fff; text-align: center; }
+    .page-title { font-size: 2.5rem; margin-bottom: 1.5rem; font-family: 'Space Grotesk', sans-serif; color: #ffffff; text-align: center; }
 
-    /* КАТЕГОРИИ */
     .category-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 2.5rem; overflow-x: auto; padding-bottom: 5px; }
-    .cat-btn { background: transparent; border: 1px solid rgba(255,255,255,0.1); color: #a0a5c0; padding: 0.6rem 1.5rem; border-radius: 3rem; cursor: pointer; font-weight: 600; font-family: inherit; transition: 0.3s; white-space: nowrap; touch-action: manipulation; }
-    .cat-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
-    .cat-btn.active { background: #6c63ff; border-color: #6c63ff; color: #fff; box-shadow: 0 5px 15px rgba(108,99,255,0.4); }
+    .cat-btn { background: transparent; border: 1px solid rgba(255,255,255,0.1); color: #a6a6a6; padding: 0.6rem 1.5rem; border-radius: 3rem; cursor: pointer; font-weight: 600; font-family: inherit; transition: 0.3s; white-space: nowrap; touch-action: manipulation; }
+    .cat-btn:hover { background: rgba(255,255,255,0.05); color: #ffffff; }
+    .cat-btn.active { background: #707070; border-color: #707070; color: #ffffff; box-shadow: 0 5px 15px rgba(112,112,112,0.4); }
 
-    /* ПЛАШКА УВЕДОМЛЕНИЙ */
     .notify-banner {
-      background: linear-gradient(135deg, rgba(108,99,255,0.15), rgba(179,136,255,0.1));
-      border: 1px solid rgba(108,99,255,0.5);
+      background: linear-gradient(135deg, rgba(112,112,112,0.15), rgba(154,154,154,0.1));
+      border: 1px solid rgba(112,112,112,0.5);
       border-radius: 1.5rem;
       padding: 1.5rem 2rem;
       display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;
       backdrop-filter: blur(20px);
       position: relative; overflow: hidden;
       opacity: 0; transform: translateY(-30px);
-      max-height: 0; padding-top: 0; padding-bottom: 0; margin-bottom: 0;
+      visibility: hidden; max-height: 0; padding-top: 0; padding-bottom: 0; margin-bottom: 0;
       transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
-    .notify-banner.visible { opacity: 1; transform: translateY(0); max-height: 200px; padding-top: 1.5rem; padding-bottom: 1.5rem; margin-bottom: 2.5rem; }
+    .notify-banner.visible { visibility: visible; opacity: 1; transform: translateY(0); max-height: 200px; padding-top: 1.5rem; padding-bottom: 1.5rem; margin-bottom: 2.5rem; }
     
     .notify-banner-content { display: flex; align-items: center; gap: 1rem; flex: 1 1 300px; }
-    .notify-icon { width: 50px; height: 50px; flex-shrink: 0; background: linear-gradient(135deg, #6c63ff, #b388ff); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #fff; animation: bellFloat 2.5s ease-in-out infinite; box-shadow: 0 10px 25px rgba(108,99,255,0.5); }
+    .notify-icon { width: 50px; height: 50px; flex-shrink: 0; background: linear-gradient(135deg, #707070, #9a9a9a); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #ffffff; animation: bellFloat 2.5s ease-in-out infinite; box-shadow: 0 10px 25px rgba(112,112,112,0.5); }
     @keyframes bellFloat { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-4px) rotate(-8deg); } 75% { transform: translateY(-4px) rotate(8deg); } }
-    .notify-text strong { display: block; color: #fff; font-size: 1.05rem; margin-bottom: 0.3rem; font-family: 'Space Grotesk', sans-serif; }
-    .notify-text span { color: #c0c5e0; font-size: 0.9rem; }
+    .notify-text strong { display: block; color: #ffffff; font-size: 1.05rem; margin-bottom: 0.3rem; font-family: 'Space Grotesk', sans-serif; }
+    .notify-text span { color: #c6c6c6; font-size: 0.9rem; }
     .notify-actions { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
-    .notify-enable-btn { background: linear-gradient(135deg, #6c63ff, #b388ff); border: none; color: #fff; padding: 0.8rem 1.6rem; border-radius: 3rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.3s; font-family: inherit; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 10px 25px rgba(108,99,255,0.5); touch-action: manipulation; white-space: nowrap; }
-    .notify-enable-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 15px 35px rgba(108,99,255,0.8); }
+    .notify-enable-btn { background: linear-gradient(135deg, #707070, #9a9a9a); border: none; color: #ffffff; padding: 0.8rem 1.6rem; border-radius: 3rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.3s; font-family: inherit; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 10px 25px rgba(112,112,112,0.5); touch-action: manipulation; white-space: nowrap; }
+    .notify-enable-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 15px 35px rgba(112,112,112,0.8); }
     .notify-enable-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-    .notify-close-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: #c0c5e0; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s; flex-shrink: 0; }
-    .notify-close-btn:hover { background: rgba(255,255,255,0.15); color: #fff; transform: rotate(90deg); }
+    .notify-close-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: #c6c6c6; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s; flex-shrink: 0; }
+    .notify-close-btn:hover { background: rgba(255,255,255,0.15); color: #ffffff; transform: rotate(90deg); }
 
-    /* ПИЛЮЛЯ НОВЫХ ПОСТОВ */
-    .new-posts-pill { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-150px); background: linear-gradient(135deg, #6c63ff, #b388ff); color: #fff; padding: 0.8rem 1.8rem; border-radius: 3rem; font-weight: 700; font-size: 0.95rem; cursor: pointer; z-index: 9999; box-shadow: 0 10px 30px rgba(108,99,255,0.6); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; display: flex; align-items: center; gap: 0.6rem; opacity: 0; border: none; font-family: inherit; pointer-events: none; }
+    .new-posts-pill { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-150px); background: linear-gradient(135deg, #707070, #9a9a9a); color: #ffffff; padding: 0.8rem 1.8rem; border-radius: 3rem; font-weight: 700; font-size: 0.95rem; cursor: pointer; z-index: 9999; box-shadow: 0 10px 30px rgba(112,112,112,0.6); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; display: flex; align-items: center; gap: 0.6rem; opacity: 0; border: none; font-family: inherit; pointer-events: none; }
     .new-posts-pill.visible { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
     .new-posts-pill:hover { transform: translateX(-50%) translateY(-3px) scale(1.05); }
     .new-posts-pill i { animation: bell-shake 2s infinite; }
     @keyframes bell-shake { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-15deg); } 90% { transform: rotate(15deg); } 95% { transform: rotate(-10deg); } }
 
-    /* КАРТОЧКИ */
-    .post-card { background: rgba(18,20,28,0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 1.5rem; padding: 2.5rem; margin-bottom: 2.5rem; backdrop-filter: blur(20px); transition: all 0.4s ease; position: relative; overflow: hidden; opacity: 0; transform: translateY(40px); }
-    .post-card::before { content:''; position:absolute; inset:0; border-radius:1.5rem; padding:1px; background:linear-gradient(135deg, #b388ff, #6c63ff); -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity:0; transition: opacity 0.4s; pointer-events: none; }
+    .post-card { background: rgba(20,20,20,0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 1.5rem; padding: 2.5rem; margin-bottom: 2.5rem; backdrop-filter: blur(20px); transition: all 0.4s ease; position: relative; overflow: hidden; opacity: 0; transform: translateY(40px); }
+    .post-card::before { content:''; position:absolute; inset:0; border-radius:1.5rem; padding:1px; background:linear-gradient(135deg, #9a9a9a, #707070); -webkit-mask:linear-gradient(#ffffff 0 0) content-box, linear-gradient(#ffffff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity:0; transition: opacity 0.4s; pointer-events: none; }
     .post-card:hover::before { opacity: 1; }
-    .post-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(108,99,255,0.15); }
+    .post-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(112,112,112,0.15); }
     .post-card.appear { animation: postAppear 0.7s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
     @keyframes postAppear { 0% { opacity: 0; transform: translateY(40px) scale(0.95); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
     .post-card.new-post { animation: newPostAppear 1s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
     @keyframes newPostAppear {
-      0% { opacity: 0; transform: translateY(-40px) scale(0.85); box-shadow: 0 0 0 0 rgba(179,136,255,0); border-color: rgba(179,136,255,0); }
-      40% { opacity: 1; transform: translateY(0) scale(1.03); box-shadow: 0 0 50px 10px rgba(179,136,255,0.5); border-color: #b388ff; }
+      0% { opacity: 0; transform: translateY(-40px) scale(0.85); box-shadow: 0 0 0 0 rgba(154,154,154,0); border-color: rgba(154,154,154,0); }
+      40% { opacity: 1; transform: translateY(0) scale(1.03); box-shadow: 0 0 50px 10px rgba(154,154,154,0.5); border-color: #9a9a9a; }
       70% { transform: translateY(0) scale(0.99); }
-      100% { opacity: 1; transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(179,136,255,0); border-color: rgba(255,255,255,0.08); }
+      100% { opacity: 1; transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(154,154,154,0); border-color: rgba(255,255,255,0.08); }
     }
-    .post-card.highlighted { animation: highlightPulse 2.5s ease-out; }
-    @keyframes highlightPulse { 0% { box-shadow: 0 0 0 0 rgba(179,136,255,0); } 15% { box-shadow: 0 0 70px 20px rgba(179,136,255,0.7); border-color: #b388ff; } 50% { box-shadow: 0 0 70px 20px rgba(179,136,255,0.7); border-color: #b388ff; } 100% { box-shadow: 0 0 0 0 rgba(179,136,255,0); } }
+    .post-card.shown { opacity: 1; transform: none; }
+    .post-card.shown:hover { transform: translateY(-5px); }
+    .post-card.highlighted { animation: highlightPulse 2.5s ease-out; opacity: 1; transform: none; }
+    @keyframes highlightPulse { 0% { box-shadow: 0 0 0 0 rgba(154,154,154,0); } 15% { box-shadow: 0 0 70px 20px rgba(154,154,154,0.7); border-color: #9a9a9a; } 50% { box-shadow: 0 0 70px 20px rgba(154,154,154,0.7); border-color: #9a9a9a; } 100% { box-shadow: 0 0 0 0 rgba(154,154,154,0); } }
     
-    .post-date { font-size: 0.85rem; color: #b388ff; font-weight: 600; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;}
-    .post-badge { font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 1rem; background: rgba(255,255,255,0.1); color: #fff; text-transform: none; letter-spacing: 0; }
+    .post-date { font-size: 0.85rem; color: #9a9a9a; font-weight: 600; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;}
+    .post-badge { font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 1rem; background: rgba(255,255,255,0.1); color: #ffffff; text-transform: none; letter-spacing: 0; }
     .post-badge.news { background: rgba(255, 193, 7, 0.2); color: #ffc107; border: 1px solid rgba(255, 193, 7, 0.4); }
     
-    .post-title { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; color: #fff; margin-bottom: 1.2rem; line-height: 1.3; }
+    .post-title { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; color: #ffffff; margin-bottom: 1.2rem; line-height: 1.3; }
     
-    /* КРАСИВЫЙ ТЕКСТ (RICH TEXT) И СВОРАЧИВАНИЕ */
     .post-content-wrapper {
         position: relative;
         transition: max-height 0.4s ease;
@@ -122,12 +118,12 @@
         mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
         margin-bottom: 0.5rem;
     }
-    .post-content { color: #c0c5e0; font-size: 1.1rem; word-wrap: break-word; }
-    .post-content b, .post-content strong { color: #fff; font-weight: 700; }
+    .post-content { color: #c6c6c6; font-size: 1.1rem; word-wrap: break-word; }
+    .post-content b, .post-content strong { color: #ffffff; font-weight: 700; }
     .post-content i, .post-content em { font-style: italic; }
     .post-content u { text-decoration: underline; }
-    .post-content h2 { font-size: 1.4rem; color: #fff; margin: 15px 0 10px 0; font-family: 'Space Grotesk', sans-serif; line-height: 1.3; border: none; text-align: left; }
-    .post-content blockquote { border-left: 3px solid #6c63ff; padding-left: 12px; margin: 15px 0; color: #a0a5c0; font-style: italic; background: rgba(108,99,255,0.05); padding: 10px; border-radius: 0 8px 8px 0; }
+    .post-content h2 { font-size: 1.4rem; color: #ffffff; margin: 15px 0 10px 0; font-family: 'Space Grotesk', sans-serif; line-height: 1.3; border: none; text-align: left; }
+    .post-content blockquote { border-left: 3px solid #707070; padding-left: 12px; margin: 15px 0; color: #a6a6a6; font-style: italic; background: rgba(112,112,112,0.05); padding: 10px; border-radius: 0 8px 8px 0; }
     .post-content ul, .post-content ol { margin-left: 20px; margin-bottom: 15px; }
     .post-content li { margin-bottom: 5px; }
     .post-content div { margin-bottom: 10px; }
@@ -135,7 +131,7 @@
     .read-more-btn {
         background: transparent;
         border: none;
-        color: #b388ff;
+        color: #9a9a9a;
         font-weight: 600;
         cursor: pointer;
         font-size: 0.95rem;
@@ -147,33 +143,79 @@
         margin-bottom: 1.5rem;
         transition: 0.3s;
     }
-    .read-more-btn:hover { color: #fff; gap: 0.8rem; }
+    .read-more-btn:hover { color: #ffffff; gap: 0.8rem; }
     
     .post-actions { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1.5rem; flex-wrap: wrap; gap: 1rem; }
     .post-stats { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
     
-    .like-btn, .views-indicator, .share-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #e8e9f0; padding: 0.6rem 1.3rem; border-radius: 3rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; transition: 0.3s; font-family: inherit; touch-action: manipulation; }
+    .like-btn, .views-indicator, .share-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #e9e9e9; padding: 0.6rem 1.3rem; border-radius: 3rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; transition: 0.3s; font-family: inherit; touch-action: manipulation; }
     .like-btn, .share-btn { cursor: pointer; }
-    .like-btn:hover, .share-btn:hover { background: rgba(108,99,255,0.2); border-color: #6c63ff; }
+    .like-btn:hover, .share-btn:hover { background: rgba(112,112,112,0.2); border-color: #707070; }
     .like-btn.liked { color: #ff4444; border-color: #ff4444; background: rgba(255,68,68,0.1); }
     .like-btn.liked i { transform: scale(1.2); }
     .like-btn i, .share-btn i { transition: 0.3s; }
-    .views-indicator { cursor: default; color: #a0a5c0; }
+    .views-indicator { cursor: default; color: #a6a6a6; }
     
-    .post-link-btn { color: #b388ff; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; transition: 0.3s; }
-    .post-link-btn:hover { color: #fff; gap: 0.8rem; }
+    .post-link-btn { color: #9a9a9a; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; transition: 0.3s; }
+    .post-link-btn:hover { color: #ffffff; gap: 0.8rem; }
 
-    .loader { text-align: center; padding: 3rem; color: #b388ff; font-size: 1.2rem; }
-    .no-posts { text-align: center; padding: 3rem; color: #7a7f9a; font-size: 1.1rem; }
+    .loader { text-align: center; padding: 3rem; color: #9a9a9a; font-size: 1.2rem; }
+    .no-posts { text-align: center; padding: 3rem; color: #808080; font-size: 1.1rem; }
 
-    /* ПЛАШКА КОПИРОВАНИЯ */
+    #notification-modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
+      z-index: 100000; display: none; align-items: center; justify-content: center;
+      padding: 1.5rem; opacity: 0; transition: opacity 0.4s;
+    }
+    #notification-modal.visible { display: flex; }
+    .notif-modal-inner {
+      background: linear-gradient(145deg, #1b1b1b, #111111);
+      border: 1px solid rgba(112,112,112,0.4); border-radius: 2rem; padding: 2.5rem;
+      max-width: 600px; width: 100%; box-shadow: 0 30px 80px rgba(112,112,112,0.4);
+      transform: scale(0.9); transition: transform 0.4s; position: relative;
+      max-height: 90vh; overflow-y: auto;
+    }
+    #notification-modal.visible .notif-modal-inner { transform: scale(1); }
+    .notif-modal-close {
+      position: absolute; top: 1.2rem; right: 1.2rem;
+      background: rgba(255,255,255,0.08); border: none; color: #ffffff;
+      width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+      font-size: 1.2rem; transition: 0.3s;
+    }
+    .notif-modal-close:hover { background: rgba(255,255,255,0.2); transform: rotate(90deg); }
+    #modal-date {
+      color: #9a9a9a; font-weight: 700; letter-spacing: 1px; font-size: 0.85rem;
+      text-transform: uppercase; display: block; margin-bottom: 1rem;
+    }
+    #modal-title {
+      font-family: 'Space Grotesk', sans-serif; font-size: 2rem; color: #ffffff;
+      margin-bottom: 1.2rem; line-height: 1.3; padding-right: 2.5rem;
+    }
+    .modal-rich-text { color: #c6c6c6; font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem; word-wrap: break-word; }
+    .modal-rich-text b, .modal-rich-text strong { color: #ffffff; font-weight: 700; }
+    .modal-rich-text i, .modal-rich-text em { font-style: italic; }
+    .modal-rich-text u { text-decoration: underline; }
+    .modal-rich-text h2 { font-size: 1.4rem; color: #ffffff; margin: 15px 0 10px 0; font-family: 'Space Grotesk', sans-serif; line-height: 1.3; border: none; text-align: left; }
+    .modal-rich-text blockquote { border-left: 3px solid #707070; padding-left: 12px; margin: 15px 0; color: #a6a6a6; font-style: italic; background: rgba(112,112,112,0.05); padding: 10px; border-radius: 0 8px 8px 0; }
+    .modal-rich-text ul, .modal-rich-text ol { margin-left: 20px; margin-bottom: 15px; }
+    .modal-rich-text li { margin-bottom: 5px; }
+    .modal-rich-text div { margin-bottom: 10px; }
+    #modal-link-container { display: none; }
+    #modal-link {
+      display: inline-flex; align-items: center; gap: 0.7rem;
+      background: #707070; color: #ffffff; padding: 0.9rem 2rem;
+      border-radius: 3rem; text-decoration: none; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(112,112,112,0.5); transition: 0.3s;
+    }
+    #modal-link:hover { transform: translateY(-3px); background: #9a9a9a; color: #000000; }
+
     .copy-toast {
         position: fixed;
         bottom: -100px;
         left: 50%;
         transform: translateX(-50%);
-        background: rgba(108, 99, 255, 0.95);
-        color: #fff;
+        background: rgba(112,112,112, 0.95);
+        color: #ffffff;
         padding: 0.8rem 2rem;
         border-radius: 3rem;
         font-weight: 600;
@@ -184,7 +226,7 @@
         pointer-events: none;
         display: flex;
         align-items: center;
-        box-shadow: 0 10px 30px rgba(108, 99, 255, 0.4);
+        box-shadow: 0 10px 30px rgba(112,112,112, 0.4);
         border: 1px solid rgba(255,255,255,0.2);
         backdrop-filter: blur(10px);
     }
@@ -192,32 +234,31 @@
         bottom: 2rem;
         opacity: 1;
     }
+
     @media (max-width: 768px) {
-        .container { padding: 1.5rem; }
-        .post-card { padding: 2rem 1.5rem; border-radius: 1.2rem; }
-        .post-title { font-size: 1.6rem; }
-        header { flex-direction: column; text-align: center; margin-bottom: 2rem; }
-        .header-right { justify-content: center; width: 100%; }
-        .post-actions { flex-direction: column; align-items: flex-start; gap: 1rem; }
-        .new-posts-pill { top: 20px; font-size: 0.85rem; padding: 0.7rem 1.3rem; }
-        .notify-banner { padding: 1.2rem; }
-        .notify-banner-content { flex-direction: column; text-align: center; gap: 0.8rem; }
-        .notify-actions { flex-direction: column; width: 100%; }
-        .notify-enable-btn { width: 100%; justify-content: center; }
-        .copy-toast { bottom: -100px; width: max-content; max-width: 90%; font-size: 0.85rem; padding: 0.7rem 1.5rem; }
-        .copy-toast.visible { bottom: 1rem; }
+      .copy-toast { bottom: -100px; width: max-content; max-width: 90%; font-size: 0.85rem; padding: 0.7rem 1.5rem; }
+      .copy-toast.visible { bottom: 1rem; }
+      .container { padding: 1.5rem; }
+      .post-card { padding: 2rem 1.5rem; border-radius: 1.2rem; }
+      .post-title { font-size: 1.6rem; }
+      header { flex-direction: column; text-align: center; margin-bottom: 2rem; }
+      .header-right { justify-content: center; width: 100%; }
+      .post-actions { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .new-posts-pill { top: 20px; font-size: 0.85rem; padding: 0.7rem 1.3rem; }
+      .notify-banner { padding: 1.2rem; }
+      .notify-banner-content { flex-direction: column; text-align: center; gap: 0.8rem; }
+      .notify-actions { flex-direction: column; width: 100%; }
+      .notify-enable-btn { width: 100%; justify-content: center; }
+      .notif-modal-inner { padding: 2rem 1.5rem; }
+      #modal-title { font-size: 1.5rem; }
     }
   </style>
 </head>
 <body>
-  <canvas id="bgCanvas"></canvas>
-  
-  <!-- ПЛАШКА КОПИРОВАНИЯ -->
-  <div id="copy-toast" class="copy-toast">
-      <i class="fas fa-check-circle" style="margin-right: 8px;"></i>
-      <span id="copy-toast-text">Текст скопирован!</span>
+  <div id="copy-toast" class="copy-toast" role="status">
+    <i class="fas fa-check-circle" style="margin-right: 8px;"></i>
+    <span id="copy-toast-text"></span>
   </div>
-
   <button class="new-posts-pill" id="newPostsPill">
     <i class="fas fa-bell"></i>
     <span id="newPostsText">Новые посты</span>
@@ -256,7 +297,6 @@
 
     <h1 class="page-title" data-i18n="page_title">Посты</h1>
 
-    <!-- ВКЛАДКИ КАТЕГОРИЙ -->
     <div class="category-tabs">
       <button class="cat-btn active" data-cat="all" onclick="filterCategory('all', this)" data-i18n="cat_all">Все</button>
       <button class="cat-btn" data-cat="news" onclick="filterCategory('news', this)" data-i18n="cat_news">📰 Новости</button>
@@ -265,6 +305,18 @@
 
     <div id="posts-container">
       <div class="loader"><i class="fas fa-spinner fa-spin"></i> <span data-i18n="loading">Загрузка...</span></div>
+    </div>
+  </div>
+
+  <div id="notification-modal">
+    <div class="notif-modal-inner">
+      <button class="notif-modal-close" onclick="closePostModal()">&times;</button>
+      <span id="modal-date"></span>
+      <h2 id="modal-title"></h2>
+      <div id="modal-content" class="modal-rich-text"></div>
+      <div id="modal-link-container">
+        <a href="#" id="modal-link" target="_blank"></a>
+      </div>
     </div>
   </div>
 
@@ -287,7 +339,8 @@
         cat_all: "Все", cat_news: "📰 Новости", cat_posts: "📝 Посты",
         badge_news: "Новость", badge_post: "Пост", no_posts_cat: "В этой категории пока пусто.",
         read_more: "Читать далее", collapse: "Свернуть",
-        copy_toast: "Текст скопирован!"
+        link_copied: "Ссылка скопирована!", copy_toast: "Текст скопирован!", share: "Поделиться", copy_prompt: "Скопируйте ссылку:",
+        notify_denied: "Уведомления не разрешены. Включите их в настройках браузера."
       },
       en: {
         page_title: "Posts", back_btn: "Back to Home", loading: "Loading...",
@@ -299,7 +352,8 @@
         cat_all: "All", cat_news: "📰 News", cat_posts: "📝 Posts",
         badge_news: "News", badge_post: "Post", no_posts_cat: "No posts in this category yet.",
         read_more: "Read more", collapse: "Collapse",
-        copy_toast: "Text copied!"
+        link_copied: "Link copied!", copy_toast: "Text copied!", share: "Share", copy_prompt: "Copy the link:",
+        notify_denied: "Notifications are not allowed. Enable them in your browser settings."
       },
       zh: {
         page_title: "帖子", back_btn: "返回首页", loading: "加载中...",
@@ -311,9 +365,76 @@
         cat_all: "全部", cat_news: "📰 新闻", cat_posts: "📝 帖子",
         badge_news: "新闻", badge_post: "帖子", no_posts_cat: "此分类中暂时没有帖子。",
         read_more: "阅读更多", collapse: "收起",
-        copy_toast: "文本已复制！"
+        link_copied: "链接已复制！", copy_toast: "文本已复制！", share: "分享", copy_prompt: "复制链接：",
+        notify_denied: "通知未获允许。请在浏览器设置中启用。"
       }
     };
+
+    const ALLOWED_TAGS = new Set(['A','B','STRONG','I','EM','U','S','STRIKE','SUB','SUP','P','BR','HR','DIV','SPAN','FONT','H1','H2','H3','H4','H5','H6','BLOCKQUOTE','PRE','CODE','UL','OL','LI','IMG','FIGURE','FIGCAPTION','VIDEO','SOURCE','IFRAME','TABLE','THEAD','TBODY','TR','TH','TD']);
+    const DROP_TAGS = new Set(['SCRIPT','STYLE','TEMPLATE','NOSCRIPT','OBJECT','EMBED','FORM','TEXTAREA','SELECT']);
+    const ALLOWED_ATTRS = new Set(['href','src','alt','title','width','height','color','size','face','target','controls','poster','colspan','rowspan','allowfullscreen','style']);
+    const ALLOWED_STYLES = ['color','background-color','font-size','font-weight','font-style','text-decoration','text-align'];
+    const VIDEO_HOSTS = ['www.youtube.com','www.youtube-nocookie.com','rutube.ru','player.twitch.tv','vk.com','vkvideo.ru'];
+    const LINK_PROTOCOLS = ['http:','https:','mailto:','tg:'];
+    const MEDIA_PROTOCOLS = ['http:','https:'];
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function safeUrl(value, protocols) {
+      const url = String(value ?? '').trim();
+      if (!url) return '';
+      try {
+        return protocols.includes(new URL(url, location.href).protocol) ? url : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function isTrustedVideo(value) {
+      try {
+        const url = new URL(value, location.href);
+        return url.protocol === 'https:' && VIDEO_HOSTS.includes(url.hostname);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function sanitizeHtml(html) {
+      const doc = new DOMParser().parseFromString(String(html ?? ''), 'text/html');
+      Array.from(doc.body.querySelectorAll('*')).reverse().forEach(el => {
+        const tag = el.tagName.toUpperCase();
+        if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml' || DROP_TAGS.has(tag)) { el.remove(); return; }
+        if (!ALLOWED_TAGS.has(tag)) { el.replaceWith(...el.childNodes); return; }
+
+        const style = ALLOWED_STYLES
+          .map(name => [name, el.style.getPropertyValue(name)])
+          .filter(([, v]) => v)
+          .map(([name, v]) => `${name}: ${v}`)
+          .join('; ');
+
+        Array.from(el.attributes).forEach(attr => {
+          if (!ALLOWED_ATTRS.has(attr.name)) el.removeAttribute(attr.name);
+        });
+        if (style) el.setAttribute('style', style);
+        else el.removeAttribute('style');
+
+        if (el.hasAttribute('href') && !safeUrl(el.getAttribute('href'), LINK_PROTOCOLS)) el.removeAttribute('href');
+        if (el.hasAttribute('poster') && !safeUrl(el.getAttribute('poster'), MEDIA_PROTOCOLS)) el.removeAttribute('poster');
+        if (el.hasAttribute('src')) {
+          const src = el.getAttribute('src');
+          const inlineImage = tag === 'IMG' && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(src);
+          if (!inlineImage && !safeUrl(src, MEDIA_PROTOCOLS)) el.removeAttribute('src');
+        }
+        if (el.getAttribute('target') === '_blank') el.setAttribute('rel', 'noopener noreferrer');
+        if (tag === 'IFRAME') {
+          if (!isTrustedVideo(el.getAttribute('src'))) { el.remove(); return; }
+          el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-presentation');
+        }
+      });
+      return doc.body.innerHTML;
+    }
 
     function detectLanguage() {
       const saved = localStorage.getItem('lang');
@@ -337,7 +458,6 @@
     let pendingNewPosts = [];
     let pollTimer = null;
     let viewObserver = null;
-    let toastTimeout;
 
     function getViewerId() {
       let id = localStorage.getItem(VIEWER_ID_KEY);
@@ -348,27 +468,6 @@
       return id;
     }
     const viewerId = getViewerId();
-
-    // ФУНКЦИЯ ПОКАЗА ПЛАШКИ
-    function showCopyToast() {
-        const t = translations[currentLang] || translations.ru;
-        const toast = document.getElementById('copy-toast');
-        const toastText = document.getElementById('copy-toast-text');
-        if (!toast || !toastText) return;
-        
-        toastText.textContent = t.copy_toast;
-        toast.classList.add('visible');
-        
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => {
-            toast.classList.remove('visible');
-        }, 2500);
-    }
-
-    // СЛУШАТЕЛЬ КОПИРОВАНИЯ (CTRL+C И КОНТЕКСТНОЕ МЕНЮ)
-    document.addEventListener('copy', () => {
-        showCopyToast();
-    });
 
     function setupViewTracking() {
       if (viewObserver) viewObserver.disconnect();
@@ -388,13 +487,14 @@
               if (data.counted && data.count) {
                 const viewSpan = card.querySelector('.view-count');
                 if (viewSpan) viewSpan.textContent = data.count;
+                globalViewsCache[postId] = data.count;
               }
             }).catch(e => console.log('View error:', e));
             
             viewObserver.unobserve(card);
           }
         });
-      }, { threshold: 0.5 });
+      }, { threshold: 0, rootMargin: '0px 0px -25% 0px' });
     }
 
     function applyLang(lang) {
@@ -443,8 +543,8 @@
       if (isIOS && !isStandalone) return;
       
       try {
-        const registration = await navigator.serviceWorker.ready;
-        const subscription = await registration.pushManager.getSubscription();
+        const registration = await navigator.serviceWorker.getRegistration();
+        const subscription = registration && await registration.pushManager.getSubscription();
         if (subscription) return;
       } catch (e) {}
       
@@ -471,7 +571,7 @@
       const originalHTML = notifyEnableBtn.innerHTML;
       try {
         const permission = await Notification.requestPermission();
-        if (permission !== 'granted') { alert(t.notify_subtitle); return; }
+        if (permission !== 'granted') { alert(t.notify_denied); return; }
         notifyEnableBtn.disabled = true;
         notifyEnableBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${t.notify_connecting}`;
 
@@ -524,42 +624,52 @@
     }
 
     function getReadingTime(htmlContent) {
-      const text = htmlContent.replace(/<[^>]+>/g, ' ');
+      const text = String(htmlContent ?? '').replace(/<[^>]+>/g, ' ');
       const words = text.trim().split(/\s+/).length;
       const time = Math.ceil(words / 150);
       return time > 0 ? time : 1;
     }
 
-    // ИЗМЕНЕНО: теперь вызывает showCopyToast
-    window.sharePost = function(postId) {
-      const url = `${window.location.origin}/posts/#post-${postId}`;
-      navigator.clipboard.writeText(url).then(() => {
-        showCopyToast();
-      }).catch(err => {
-        console.error('Ошибка копирования: ', err);
-        prompt('Скопируйте ссылку:', url);
-      });
-    };
+    let toastTimeout;
 
-    window.toggleReadMore = function(btn, postId) {
+    function showCopyToast(message) {
+      const toast = document.getElementById('copy-toast');
+      document.getElementById('copy-toast-text').textContent = message;
+      toast.classList.add('visible');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove('visible'), 2500);
+    }
+
+    document.addEventListener('copy', () => showCopyToast(translations[currentLang].copy_toast));
+
+    function sharePost(postId) {
+      const url = `${window.location.origin}/posts/#post-${postId}`;
+      const t = translations[currentLang];
+      if (!navigator.clipboard) { prompt(t.copy_prompt, url); return; }
+      navigator.clipboard.writeText(url)
+        .then(() => showCopyToast(t.link_copied))
+        .catch(() => prompt(t.copy_prompt, url));
+    }
+
+    function toggleReadMore(btn, postId) {
       const wrapper = document.getElementById(`post-content-${postId}`);
       if (!wrapper) return;
       const t = translations[currentLang];
-      
+
       if (wrapper.classList.contains('collapsed')) {
         wrapper.classList.remove('collapsed');
         btn.innerHTML = `<i class="fas fa-chevron-up"></i> ${t.collapse}`;
       } else {
         wrapper.classList.add('collapsed');
         btn.innerHTML = `<i class="fas fa-chevron-down"></i> ${t.read_more}`;
-        
+
         const card = wrapper.closest('.post-card');
         if (card) {
-            const y = card.getBoundingClientRect().top + window.scrollY - 100;
-            window.scrollTo({ top: y, behavior: 'smooth' });
+          const y = card.getBoundingClientRect().top + window.scrollY - 100;
+          window.scrollTo({ top: y, behavior: 'smooth' });
         }
       }
-    };
+    }
 
     function createPostCard(post, likes, views, t, animationType = 'appear', delay = 0) {
       const userLiked = localStorage.getItem(`liked_${post.id}`) === 'true';
@@ -573,7 +683,7 @@
         : `<span class="post-badge">${t.badge_post}</span>`;
         
       const readTime = getReadingTime(post.content);
-      const plainText = post.content.replace(/<[^>]+>/g, '');
+      const plainText = String(post.content ?? '').replace(/<[^>]+>/g, '');
       const isLong = plainText.length > 500;
       const collapsedClass = isLong ? 'collapsed' : '';
 
@@ -583,24 +693,26 @@
       if (delay > 0) card.style.animationDelay = `${delay}s`;
       
       let linkHtml = '';
-      if (post.link && post.link.trim() !== '') {
+      const href = safeUrl(post.link, LINK_PROTOCOLS);
+      if (href) {
         const btnText = (post.linkText && post.linkText.trim() !== '') ? post.linkText : t.link_btn_default;
-        linkHtml = `<a href="${post.link}" target="_blank" class="post-link-btn">${btnText} <i class="fas fa-arrow-right"></i></a>`;
+        linkHtml = `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="post-link-btn">${escapeHtml(btnText)} <i class="fas fa-arrow-right"></i></a>`;
       }
+      const id = escapeHtml(post.id);
 
       card.innerHTML = `
         <div class="post-date">
-          ${post.date} ${badgeHtml} 
+          ${escapeHtml(post.date)} ${badgeHtml} 
           <span style="font-size:0.8rem; opacity:0.6; margin-left:auto;"><i class="far fa-clock"></i> ${readTime} ${t.min_read}</span>
         </div>
-        <h2 class="post-title">${post.title}</h2>
-        <div class="post-content-wrapper ${collapsedClass}" id="post-content-${post.id}">
-            <div class="post-content">${post.content}</div>
+        <h2 class="post-title">${escapeHtml(post.title)}</h2>
+        <div class="post-content-wrapper ${collapsedClass}" id="post-content-${id}">
+            <div class="post-content">${sanitizeHtml(post.content)}</div>
         </div>
-        ${isLong ? `<button class="read-more-btn" onclick="toggleReadMore(this, '${post.id}')"><i class="fas fa-chevron-down"></i> ${t.read_more}</button>` : ''}
+        ${isLong ? `<button class="read-more-btn"><i class="fas fa-chevron-down"></i> ${t.read_more}</button>` : ''}
         <div class="post-actions">
           <div class="post-stats">
-            <button class="like-btn ${userLiked ? 'liked' : ''}" onclick="toggleLike(this, '${post.id}')">
+            <button class="like-btn ${userLiked ? 'liked' : ''}">
               <i class="${userLiked ? 'fas' : 'far'} fa-heart"></i>
               <span class="like-count">${displayLikes}</span>
             </button>
@@ -608,7 +720,7 @@
               <i class="fas fa-eye"></i>
               <span class="view-count">${viewsCount}</span>
             </div>
-            <button class="share-btn" onclick="sharePost('${post.id}')" title="Поделиться">
+            <button class="share-btn" title="${t.share}">
               <i class="fas fa-share-alt"></i>
             </button>
           </div>
@@ -616,6 +728,17 @@
         </div>
       `;
       
+      const postId = String(post.id);
+      card.querySelector('.like-btn').addEventListener('click', e => toggleLike(e.currentTarget, postId));
+      card.querySelector('.share-btn').addEventListener('click', () => sharePost(postId));
+      const readMore = card.querySelector('.read-more-btn');
+      if (readMore) readMore.addEventListener('click', () => toggleReadMore(readMore, postId));
+      card.addEventListener('animationend', e => {
+        if (e.target !== card) return;
+        card.classList.remove('appear', 'new-post', 'highlighted');
+        card.classList.add('shown');
+      });
+
       if (viewObserver) viewObserver.observe(card);
       return card;
     }
@@ -624,6 +747,8 @@
       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentCategory = category;
+      pendingNewPosts = [];
+      hidePill();
       renderPosts(category);
     }
 
@@ -637,7 +762,7 @@
         : allPostsData.filter(p => (p.category || 'post') === category);
 
       if (filteredPosts.length === 0) {
-        container.innerHTML = `<div class="no-posts">${t.no_posts_cat}</div>`;
+        container.innerHTML = `<div class="no-posts">${category === 'all' ? t.no_posts : t.no_posts_cat}</div>`;
         return;
       }
 
@@ -645,8 +770,6 @@
         const card = createPostCard(post, globalLikesCache, globalViewsCache, t, 'appear', index * 0.05);
         container.appendChild(card);
       });
-
-      firstLoad = false;
     }
 
     function insertNewPosts(posts) {
@@ -657,111 +780,202 @@
       
       const postsToInsert = posts.filter(p => currentCategory === 'all' || (p.category || 'post') === currentCategory);
 
+      const firstCard = container.querySelector('.post-card');
       postsToInsert.forEach((post, i) => {
         const card = createPostCard(post, globalLikesCache, globalViewsCache, t, 'new-post');
         card.style.animationDelay = `${i * 0.15}s`;
-        container.insertBefore(card, container.querySelector('.post-card') || null);
+        container.insertBefore(card, firstCard);
       });
     }
 
+    async function fetchJson(path) {
+      const res = await fetch(API_URL + path);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }
+
     async function loadPosts() {
-      const t = translations[currentLang];
       const container = document.getElementById('posts-container');
-      
+
       try {
-        const [postsRes, likesRes, viewsRes] = await Promise.all([
-            fetch(API_URL + '/posts'),
-            fetch(API_URL + '/likes'),
-            fetch(API_URL + '/views')
+        const [posts, likes, views] = await Promise.all([
+          fetchJson('/posts'),
+          fetchJson('/likes').catch(() => globalLikesCache),
+          fetchJson('/views').catch(() => globalViewsCache)
         ]);
-        
-        const posts = await postsRes.json();
-        const likes = await likesRes.json();
-        const views = await viewsRes.json();
-        
-        globalLikesCache = likes;
-        globalViewsCache = views;
+        if (!Array.isArray(posts)) throw new Error('Invalid response');
+
+        globalLikesCache = likes || {};
+        globalViewsCache = views || {};
         allPostsData = posts;
 
         if (firstLoad) {
+          firstLoad = false;
           setupViewTracking();
           knownPostIds.clear();
-          posts.forEach(p => knownPostIds.add(p.id));
+          posts.forEach(p => knownPostIds.add(String(p.id)));
           renderPosts(currentCategory);
           handleHashScroll();
         } else {
-          const newPosts = posts.filter(p => !knownPostIds.has(p.id));
-          
+          const ids = new Set(posts.map(p => String(p.id)));
+          const removed = Array.from(document.querySelectorAll('.post-card')).filter(card => !ids.has(card.dataset.postId));
+          removed.forEach(card => {
+            card.animate({ opacity: [1, 0], transform: ['translateX(0)', 'translateX(-60px)'] }, { duration: 300, fill: 'forwards' })
+              .onfinish = () => {
+                card.remove();
+                if (!container.querySelector('.post-card')) renderPosts(currentCategory);
+              };
+          });
+          pendingNewPosts = pendingNewPosts.filter(p => ids.has(String(p.id)));
+
+          const newPosts = posts.filter(p => !knownPostIds.has(String(p.id)));
+          newPosts.forEach(p => knownPostIds.add(String(p.id)));
+
           if (newPosts.length > 0) {
-            document.querySelectorAll('.post-card').forEach(card => {
-              if (!posts.some(p => p.id === card.dataset.postId)) {
-                card.style.transition = 'opacity 0.3s, transform 0.3s';
-                card.style.opacity = '0';
-                card.style.transform = 'translateX(-60px)';
-                setTimeout(() => card.remove(), 300);
-              }
-            });
-            
-            const hasVisibleNewPosts = newPosts.some(p => currentCategory === 'all' || (p.category || 'post') === currentCategory);
-            const isAtTop = window.scrollY < 200;
-            
-            if (isAtTop) {
+            if (window.scrollY < 200) {
               insertNewPosts(newPosts);
-              newPosts.forEach(p => knownPostIds.add(p.id));
             } else {
-              pendingNewPosts.push(...newPosts);
-              newPosts.forEach(p => knownPostIds.add(p.id));
-              if (hasVisibleNewPosts) showPill(); 
+              pendingNewPosts.unshift(...newPosts);
             }
           }
-          
+          const hasPending = pendingNewPosts.some(p => currentCategory === 'all' || (p.category || 'post') === currentCategory);
+          if (hasPending) showPill();
+          else hidePill();
+
           document.querySelectorAll('.post-card').forEach(card => {
             const postId = card.dataset.postId;
+            const likeBtn = card.querySelector('.like-btn');
             const likeSpan = card.querySelector('.like-count');
             const viewSpan = card.querySelector('.view-count');
-            if (likeSpan && likes[postId] !== undefined) {
+            if (likeSpan && !likeBtn.disabled && globalLikesCache[postId] !== undefined) {
               const userLiked = localStorage.getItem(`liked_${postId}`) === 'true';
-              likeSpan.textContent = userLiked ? Math.max(likes[postId], 1) : likes[postId];
+              likeSpan.textContent = userLiked ? Math.max(globalLikesCache[postId], 1) : globalLikesCache[postId];
             }
-            if (viewSpan && views[postId] !== undefined) {
-              viewSpan.textContent = views[postId];
+            if (viewSpan && globalViewsCache[postId] !== undefined) {
+              viewSpan.textContent = globalViewsCache[postId];
             }
           });
         }
       } catch (e) {
         console.error('Load error:', e);
         if (firstLoad) {
-          container.innerHTML = `<div class="no-posts" style="color: #ff4444;">${t.error}</div>`;
+          container.innerHTML = `<div class="no-posts" style="color: #ff4444;">${translations[currentLang].error}</div>`;
         }
       }
+    }
+
+    function scrollAndHighlight(card, postId) {
+      const wrapper = document.getElementById(`post-content-${postId}`);
+      if (wrapper && wrapper.classList.contains('collapsed')) {
+          wrapper.classList.remove('collapsed');
+          const btn = card.querySelector('.read-more-btn');
+          if (btn) {
+              btn.innerHTML = `<i class="fas fa-chevron-up"></i> ${translations[currentLang].collapse}`;
+          }
+      }
+
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => {
+        card.classList.add('highlighted');
+        setTimeout(() => card.classList.remove('highlighted'), 3000);
+      }, 600);
     }
 
     function handleHashScroll() {
       const hash = window.location.hash;
       if (!hash.startsWith('#post-')) return;
       const postId = hash.replace('#post-', '');
-      setTimeout(() => {
-        const card = document.querySelector(`[data-post-id="${postId}"]`);
-        if (card) {
-          const wrapper = document.getElementById(`post-content-${postId}`);
-          if (wrapper && wrapper.classList.contains('collapsed')) {
-              wrapper.classList.remove('collapsed');
-              const btn = card.querySelector('.read-more-btn');
-              if (btn) {
-                  btn.innerHTML = `<i class="fas fa-chevron-up"></i> ${translations[currentLang].collapse}`;
-              }
-          }
+      
+      const findCard = () => Array.from(document.querySelectorAll('.post-card')).find(c => c.dataset.postId === postId);
 
-          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => {
+        const card = findCard();
+        if (card) {
+          scrollAndHighlight(card, postId);
+        } else if (allPostsData.some(p => String(p.id) === postId)) {
+          currentCategory = 'all';
+          document.querySelectorAll('.cat-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.cat === 'all');
+          });
+          renderPosts('all');
           setTimeout(() => {
-            card.classList.add('highlighted');
-            setTimeout(() => card.classList.remove('highlighted'), 3000);
-          }, 600);
+            const newCard = findCard();
+            if (newCard) scrollAndHighlight(newCard, postId);
+          }, 300);
         }
       }, 400);
     }
 
-    window.addEventListener('hashchange', handleHashScroll);
+    async function checkNotificationHash() {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#notify-')) return;
+      const itemId = hash.replace('#notify-', '');
+      if (!itemId || itemId === '.' || itemId === '..') return;
+
+      try {
+        const res = await fetch(API_URL + '/content/' + encodeURIComponent(itemId));
+        if (!res.ok) return;
+        const item = await res.json();
+
+        document.getElementById('modal-date').textContent = item.date || '';
+        document.getElementById('modal-title').textContent = item.title || '';
+        document.getElementById('modal-content').innerHTML = sanitizeHtml(item.content);
+
+        const linkContainer = document.getElementById('modal-link-container');
+        const linkBtn = document.getElementById('modal-link');
+
+        const href = safeUrl(item.link, LINK_PROTOCOLS);
+        if (href) {
+          linkContainer.style.display = 'block';
+          linkBtn.href = href;
+          linkBtn.rel = 'noopener noreferrer';
+          const t = translations[currentLang];
+          const btnText = (item.linkText && item.linkText.trim() !== '') ? item.linkText : t.link_btn_default;
+          linkBtn.innerHTML = `${escapeHtml(btnText)} <i class="fas fa-arrow-right"></i>`;
+        } else {
+          linkContainer.style.display = 'none';
+        }
+
+        const modal = document.getElementById('notification-modal');
+        modal.classList.add('visible');
+        setTimeout(() => { modal.style.opacity = '1'; }, 50);
+
+        fetch(API_URL + '/view', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ postId: itemId, viewerId })
+        }).catch(e => console.log('View error:', e));
+
+      } catch (e) { console.error('Notification error:', e); }
+    }
+
+    function closePostModal() {
+      const modal = document.getElementById('notification-modal');
+      modal.style.opacity = '0';
+      setTimeout(() => {
+        modal.classList.remove('visible');
+        modal.style.opacity = '';
+      }, 400);
+      history.replaceState(null, null, window.location.pathname);
+    }
+
+    document.getElementById('notification-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'notification-modal') closePostModal();
+    });
+
+    window.addEventListener('load', () => {
+      if (window.location.hash.startsWith('#notify-')) {
+        setTimeout(checkNotificationHash, 200);
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash.startsWith('#post-')) {
+        handleHashScroll();
+      } else if (window.location.hash.startsWith('#notify-')) {
+        checkNotificationHash();
+      }
+    });
 
     document.getElementById('newPostsPill').addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -792,7 +1006,9 @@
       const isLiked = btn.classList.contains('liked');
       const icon = btn.querySelector('i');
       const countSpan = btn.querySelector('.like-count');
-      let currentCount = parseInt(countSpan.textContent);
+      const currentCount = parseInt(countSpan.textContent, 10) || 0;
+      if (btn.disabled) return;
+      btn.disabled = true;
 
       if (isLiked) {
         btn.classList.remove('liked');
@@ -814,6 +1030,7 @@
           body: JSON.stringify({ postId, action })
         });
         if (!res.ok) throw new Error('Server error');
+        globalLikesCache[postId] = parseInt(countSpan.textContent, 10) || 0;
       } catch (e) {
         console.error('Ошибка лайка:', e);
         if (isLiked) {
@@ -827,77 +1044,25 @@
             countSpan.textContent = currentCount;
             localStorage.removeItem(`liked_${postId}`);
         }
+      } finally {
+        btn.disabled = false;
       }
     }
 
     applyLang(currentLang);
-    loadPosts();
 
     function startPolling() {
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(() => {
-        if (!firstLoad && document.visibilityState === 'visible') loadPosts();
+        if (document.visibilityState === 'visible') loadPosts();
       }, POLL_INTERVAL);
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && !firstLoad) loadPosts();
+      if (document.visibilityState === 'visible') loadPosts();
     });
 
     startPolling();
-
-    // Фоновая анимация частиц
-    const canvas = document.getElementById('bgCanvas');
-    const ctx = canvas.getContext('2d');
-    let width, height, particles = [];
-
-    function resizeCanvas() {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
-    }
-
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    class Particle {
-      constructor() { this.reset(); }
-      reset() {
-        this.x = Math.random() * width;
-        this.y = Math.random() * height;
-        this.radius = Math.random() * 2 + 1;
-        this.speedX = (Math.random() - 0.5) * 0.2;
-        this.speedY = (Math.random() - 0.5) * 0.2;
-        this.opacity = Math.random() * 0.5 + 0.1;
-      }
-      update() {
-        this.x += this.speedX;
-        this.y += this.speedY;
-        if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) this.reset();
-      }
-      draw(ctx) {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius * 2);
-        g.addColorStop(0, `rgba(179,136,255,${this.opacity})`);
-        g.addColorStop(1, 'rgba(108,99,255,0)');
-        ctx.fillStyle = g;
-        ctx.fill();
-      }
-    }
-
-    for (let i = 0; i < 50; i++) particles.push(new Particle());
-
-    function animate() {
-      ctx.clearRect(0, 0, width, height);
-      for (let p of particles) {
-        p.update();
-        p.draw(ctx);
-      }
-      requestAnimationFrame(animate);
-    }
-    animate();
   </script>
 </body>
 </html>
