@@ -521,7 +521,7 @@ Developer of CustomTPA</div>
           <div class="glass-panel stream-wrapper" style="padding: 2rem;">
             
             <div class="stream-player">
-              <iframe src="https://player.twitch.tv/?channel=mrkronickorig&parent=mrkronick.site&parent=localhost&autoplay=false&chat=disabled&layout=video" allowfullscreen="true" scrolling="no"></iframe>
+              <iframe loading="lazy" src="https://player.twitch.tv/?channel=mrkronickorig&parent=mrkronick.site&parent=localhost&autoplay=false&chat=disabled&layout=video" allowfullscreen="true" scrolling="no"></iframe>
             </div>
 
             <div class="stream-info">
@@ -538,7 +538,7 @@ Developer of CustomTPA</div>
       <footer class="scroll-reveal reveal-fade-up">
         <p data-i18n="footer1">© 2026 MrKronick — Alexander Mochalov. Official MrKronick website. FoggyLand & CustomTPA.</p>
         <p style="margin-top: 0.8rem; opacity: 0.6; font-size: 0.95rem;" data-i18n="footer2">Information site</p>
-        <p style="margin-top: 0.6rem; font-size: 0.8rem; opacity: 0.4; letter-spacing: 1px; font-weight: 600;">Version V8.0</p>
+        <p style="margin-top: 0.6rem; font-size: 0.8rem; opacity: 0.4; letter-spacing: 1px; font-weight: 600;">Version V8.1</p>
       </footer>
     </div>
   </main>
@@ -609,6 +609,72 @@ Developer of CustomTPA</div>
         showCopyToast();
     });
 
+    const ALLOWED_TAGS = new Set(['A','B','STRONG','I','EM','U','S','STRIKE','SUB','SUP','P','BR','HR','DIV','SPAN','FONT','H1','H2','H3','H4','H5','H6','BLOCKQUOTE','PRE','CODE','UL','OL','LI','IMG','FIGURE','FIGCAPTION','VIDEO','SOURCE','IFRAME','TABLE','THEAD','TBODY','TR','TH','TD']);
+    const DROP_TAGS = new Set(['SCRIPT','STYLE','TEMPLATE','NOSCRIPT','OBJECT','EMBED','FORM','TEXTAREA','SELECT']);
+    const ALLOWED_ATTRS = new Set(['href','src','alt','title','width','height','color','size','face','target','controls','poster','colspan','rowspan','allowfullscreen','style']);
+    const ALLOWED_STYLES = ['color','background-color','font-size','font-weight','font-style','text-decoration','text-align'];
+    const VIDEO_HOSTS = ['www.youtube.com','www.youtube-nocookie.com','rutube.ru','player.twitch.tv','vk.com','vkvideo.ru'];
+    const LINK_PROTOCOLS = ['http:','https:','mailto:','tg:'];
+    const MEDIA_PROTOCOLS = ['http:','https:'];
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function safeUrl(value, protocols) {
+      const url = String(value ?? '').trim();
+      if (!url) return '';
+      try {
+        return protocols.includes(new URL(url, location.href).protocol) ? url : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function isTrustedVideo(value) {
+      try {
+        const url = new URL(value, location.href);
+        return url.protocol === 'https:' && VIDEO_HOSTS.includes(url.hostname);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function sanitizeHtml(html) {
+      const doc = new DOMParser().parseFromString(String(html ?? ''), 'text/html');
+      Array.from(doc.body.querySelectorAll('*')).reverse().forEach(el => {
+        const tag = el.tagName.toUpperCase();
+        if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml' || DROP_TAGS.has(tag)) { el.remove(); return; }
+        if (!ALLOWED_TAGS.has(tag)) { el.replaceWith(...el.childNodes); return; }
+
+        const style = ALLOWED_STYLES
+          .map(name => [name, el.style.getPropertyValue(name)])
+          .filter(([, v]) => v)
+          .map(([name, v]) => `${name}: ${v}`)
+          .join('; ');
+
+        Array.from(el.attributes).forEach(attr => {
+          if (!ALLOWED_ATTRS.has(attr.name)) el.removeAttribute(attr.name);
+        });
+        if (style) el.setAttribute('style', style);
+        else el.removeAttribute('style');
+
+        if (el.hasAttribute('href') && !safeUrl(el.getAttribute('href'), LINK_PROTOCOLS)) el.removeAttribute('href');
+        if (el.hasAttribute('poster') && !safeUrl(el.getAttribute('poster'), MEDIA_PROTOCOLS)) el.removeAttribute('poster');
+        if (el.hasAttribute('src')) {
+          const src = el.getAttribute('src');
+          const inlineImage = tag === 'IMG' && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(src);
+          if (!inlineImage && !safeUrl(src, MEDIA_PROTOCOLS)) el.removeAttribute('src');
+        }
+        if (el.getAttribute('target') === '_blank') el.setAttribute('rel', 'noopener noreferrer');
+        if (tag === 'IFRAME') {
+          if (!isTrustedVideo(el.getAttribute('src'))) { el.remove(); return; }
+          el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-presentation');
+        }
+      });
+      return doc.body.innerHTML;
+    }
+
     async function checkContentHash() {
       const hash = window.location.hash;
       let prefix = null, itemId = null;
@@ -616,10 +682,10 @@ Developer of CustomTPA</div>
       if (hash.startsWith('#post-')) { prefix = 'post'; itemId = hash.replace('#post-', ''); }
       else if (hash.startsWith('#notify-')) { prefix = 'notify'; itemId = hash.replace('#notify-', ''); }
       else return;
-
+      if (!itemId) return;
 
       try {
-        const res = await fetch(API_MODAL_URL + '/content/' + itemId);
+        const res = await fetch(API_MODAL_URL + '/content/' + encodeURIComponent(itemId));
         if (!res.ok) return;
         const item = await res.json();
 
@@ -627,29 +693,32 @@ Developer of CustomTPA</div>
         document.getElementById('modal-title').textContent = item.title || '';
         
         const isPost = prefix === 'post';
-        const plainText = item.content.replace(/<[^>]+>/g, ''); 
+        const rawContent = String(item.content ?? '');
+        const plainText = rawContent.replace(/<[^>]+>/g, ''); 
         const isLong = plainText.length > 300; 
 
         const contentEl = document.getElementById('modal-content');
         const readMoreContainer = document.getElementById('modal-read-more-container');
 
         if (isLong && isPost) {
-            contentEl.innerHTML = `<div class="modal-truncated-text">${item.content}</div>`;
+            contentEl.innerHTML = `<div class="modal-truncated-text">${sanitizeHtml(rawContent)}</div>`;
             readMoreContainer.style.display = 'block';
-            document.getElementById('modal-read-more').href = `/posts/#post-${itemId}`;
+            document.getElementById('modal-read-more').href = `/posts/#post-${encodeURIComponent(itemId)}`;
         } else {
-            contentEl.innerHTML = item.content;
+            contentEl.innerHTML = sanitizeHtml(rawContent);
             readMoreContainer.style.display = 'none';
         }
 
         const linkContainer = document.getElementById('modal-link-container');
         const linkBtn = document.getElementById('modal-link');
 
-        if (item.link && item.link.trim() !== '') {
+        const itemLink = safeUrl(item.link, LINK_PROTOCOLS);
+        if (itemLink) {
           linkContainer.style.display = 'block';
-          linkBtn.href = item.link;
-          const btnText = (item.linkText && item.linkText.trim() !== '') ? item.linkText : 'Go to link';
-          linkBtn.innerHTML = `${btnText} <i class="fas fa-arrow-right"></i>`;
+          linkBtn.href = itemLink;
+          linkBtn.rel = 'noopener noreferrer';
+          const btnText = (typeof item.linkText === 'string' && item.linkText.trim() !== '') ? item.linkText : 'Go to link';
+          linkBtn.innerHTML = `${escapeHtml(btnText)} <i class="fas fa-arrow-right"></i>`;
         } else {
           linkContainer.style.display = 'none';
         }
@@ -684,11 +753,13 @@ Developer of CustomTPA</div>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('message', event => {
         if (event.data && event.data.type === 'OPEN_POST') {
-          const urlObj = new URL(event.data.url);
+          let urlObj;
+          try { urlObj = new URL(event.data.url, window.location.origin); } catch (e) { return; }
+          if (urlObj.origin !== window.location.origin) return;
           if (window.location.hash !== urlObj.hash) {
-             history.replaceState(null, null, urlObj.hash);
+             history.replaceState(null, null, urlObj.hash || window.location.pathname);
           }
-          setTimeout(checkContentHash, 100); 
+          setTimeout(checkContentHash, 100);
         }
       });
     }
@@ -886,20 +957,13 @@ Developer of CustomTPA</div>
     }
 
     async function isRussianIP() {
-      const apis = [
-        { url: 'https://ipwho.is/', field: 'country_code' },
-        { url: 'https://ipapi.co/json/', field: 'country_code' },
-        { url: 'https://freeipapi.com/api/json', field: 'countryCode' }
-      ];
-      for (const api of apis) {
-        try {
-          const res = await fetch(api.url, { cache: 'no-store' });
-          if (!res.ok) continue;
+      try {
+        const res = await fetch(WORKER_URL + '/geo', { cache: 'no-store' });
+        if (res.ok) {
           const data = await res.json();
-          const code = data[api.field];
-          if (code) return code === 'RU';
-        } catch (e) {}
-      }
+          if (data && typeof data.country === 'string' && data.country) return data.country === 'RU';
+        }
+      } catch (e) {}
       return isRussianTimezone();
     }
 
