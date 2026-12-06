@@ -1027,7 +1027,7 @@
         const res = await fetch(API_URL + '/like', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ postId, action })
+          body: JSON.stringify({ postId, action, viewerId })
         });
         if (!res.ok) throw new Error('Server error');
         globalLikesCache[postId] = parseInt(countSpan.textContent, 10) || 0;
