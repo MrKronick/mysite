@@ -252,6 +252,38 @@
       .notif-modal-inner { padding: 2rem 1.5rem; }
       #modal-title { font-size: 1.5rem; }
     }
+  
+    .snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9990; }
+    .snow-canvas[hidden] { display: none; }
+    .snow-dock { position: fixed; left: 2rem; bottom: 2rem; z-index: 9998; display: flex; align-items: center; gap: 0.7rem; }
+    .snow-toggle, .snow-gear { display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #ffffff; background: rgba(112,112,112,0.85); border: 1px solid rgba(255,255,255,0.25); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); cursor: pointer; font-family: inherit; touch-action: manipulation; transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease; }
+    .snow-toggle { width: 52px; height: 52px; font-size: 1.25rem; box-shadow: 0 10px 30px rgba(112,112,112,0.5); }
+    .snow-gear { width: 40px; height: 40px; font-size: 1rem; background: rgba(20,20,20,0.85); }
+    .snow-toggle:hover, .snow-gear:hover { transform: translateY(-3px); }
+    .snow-toggle.on { background: #e9e9e9; color: #0a0a0a; box-shadow: 0 10px 30px rgba(233,233,233,0.35); }
+    .snow-gear[aria-expanded="true"] { background: #707070; }
+    .snow-toggle:focus-visible, .snow-gear:focus-visible, .snow-seg button:focus-visible, .snow-reset:focus-visible, .snow-x:focus-visible, .snow-panel input:focus-visible { outline: 2px solid #e9e9e9; outline-offset: 2px; }
+    .snow-panel { position: absolute; left: 0; bottom: calc(100% + 0.9rem); width: min(320px, calc(100vw - 2.4rem)); display: flex; flex-direction: column; gap: 0.9rem; padding: 1.2rem; border-radius: 1.5rem; background: rgba(20,20,20,0.92); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 20px 45px rgba(0,0,0,0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #e9e9e9; font-size: 0.9rem; }
+    .snow-panel[hidden] { display: none; }
+    .snow-head { display: flex; align-items: center; justify-content: space-between; font-size: 1rem; }
+    .snow-x { background: transparent; border: none; color: #cdcdcd; width: 2rem; height: 2rem; border-radius: 50%; cursor: pointer; font-size: 1rem; }
+    .snow-x:hover { background: rgba(255,255,255,0.1); color: #ffffff; }
+    .snow-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.35rem 0.8rem; }
+    .snow-row input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: #cdcdcd; margin: 0; cursor: pointer; }
+    .snow-row output { color: #a6a6a6; font-variant-numeric: tabular-nums; }
+    .snow-seg { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 3rem; padding: 0.25rem; }
+    .snow-seg button { background: transparent; border: none; color: #cdcdcd; font-family: inherit; font-size: 0.85rem; font-weight: 600; padding: 0.45rem 0.3rem; border-radius: 3rem; cursor: pointer; transition: background 0.2s ease, color 0.2s ease; }
+    .snow-seg button:hover:not(.active) { background: rgba(255,255,255,0.1); color: #ffffff; }
+    .snow-seg button.active { background: #707070; color: #ffffff; }
+    .snow-check { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
+    .snow-check input { width: 1.1rem; height: 1.1rem; accent-color: #cdcdcd; cursor: pointer; }
+    .snow-reset { align-self: flex-start; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #e9e9e9; font-family: inherit; font-size: 0.85rem; font-weight: 600; padding: 0.5rem 1.1rem; border-radius: 3rem; cursor: pointer; transition: background 0.2s ease; }
+    .snow-reset:hover { background: rgba(255,255,255,0.1); }
+    @media (max-width: 768px) {
+      .snow-dock { left: 1.2rem; bottom: 1.2rem; }
+      .snow-toggle { width: 46px; height: 46px; }
+      body:has(.cookie-banner.visible) .snow-dock { bottom: 12rem; }
+    }
   </style>
 </head>
 <body>
@@ -318,6 +350,32 @@
         <a href="#" id="modal-link" target="_blank"></a>
       </div>
     </div>
+  </div>
+
+  <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true" hidden></canvas>
+  <div class="snow-dock" id="snowDock">
+    <div class="snow-panel" id="snowPanel" role="dialog" aria-labelledby="snowTitle" hidden>
+      <div class="snow-head">
+        <strong id="snowTitle" data-snow-i18n="panel"></strong>
+        <button type="button" class="snow-x" id="snowClose"><i class="fas fa-times"></i></button>
+      </div>
+      <label class="snow-row"><span data-snow-i18n="amount"></span><output data-out="amount"></output><input type="range" data-key="amount" min="10" max="400" step="10"></label>
+      <label class="snow-row"><span data-snow-i18n="speed"></span><output data-out="speed"></output><input type="range" data-key="speed" min="0.2" max="3" step="0.1"></label>
+      <label class="snow-row"><span data-snow-i18n="size"></span><output data-out="size"></output><input type="range" data-key="size" min="0.5" max="3" step="0.1"></label>
+      <label class="snow-row"><span data-snow-i18n="wind"></span><output data-out="wind"></output><input type="range" data-key="wind" min="-3" max="3" step="0.1"></label>
+      <div class="snow-row">
+        <span data-snow-i18n="style"></span>
+        <div class="snow-seg" role="group">
+          <button type="button" data-style="dots" data-snow-i18n="dots"></button>
+          <button type="button" data-style="flakes" data-snow-i18n="flakes"></button>
+          <button type="button" data-style="mixed" data-snow-i18n="mixed"></button>
+        </div>
+      </div>
+      <label class="snow-check"><input type="checkbox" id="snowAvoid"><span data-snow-i18n="avoid"></span></label>
+      <button type="button" class="snow-reset" id="snowReset" data-snow-i18n="reset"></button>
+    </div>
+    <button type="button" class="snow-toggle" id="snowToggle" aria-pressed="false"><i class="fas fa-snowflake"></i></button>
+    <button type="button" class="snow-gear" id="snowGear" aria-expanded="false" aria-controls="snowPanel"><i class="fas fa-cog"></i></button>
   </div>
 
   <script>
@@ -1063,6 +1121,324 @@
     });
 
     startPolling();
+  </script>
+  <script>
+    (function () {
+      const STORE = 'snow_settings';
+      const DEFAULTS = { on: false, amount: 120, speed: 1, size: 1, wind: 0, style: 'mixed', avoid: true };
+      const LIMITS = { amount: [10, 400], speed: [0.2, 3], size: [0.5, 3], wind: [-3, 3] };
+      const LABELS = {
+        ru: { panel: 'Настройки снега', amount: 'Количество', speed: 'Скорость', size: 'Размер', wind: 'Ветер', style: 'Вид', dots: 'Точки', flakes: 'Снежинки', mixed: 'Вперемешку', avoid: 'Обходить курсор', reset: 'Сбросить', on: 'Выключить снег', off: 'Включить снег', settings: 'Настройки снега', close: 'Закрыть' },
+        en: { panel: 'Snow settings', amount: 'Amount', speed: 'Speed', size: 'Size', wind: 'Wind', style: 'Style', dots: 'Dots', flakes: 'Flakes', mixed: 'Mixed', avoid: 'Avoid the cursor', reset: 'Reset', on: 'Turn snow off', off: 'Turn snow on', settings: 'Snow settings', close: 'Close' },
+        zh: { panel: '雪花设置', amount: '数量', speed: '速度', size: '大小', wind: '风', style: '样式', dots: '圆点', flakes: '雪花', mixed: '混合', avoid: '避开鼠标', reset: '重置', on: '关闭下雪', off: '开启下雪', settings: '雪花设置', close: '关闭' }
+      };
+
+      const root = document.documentElement;
+      const canvas = document.getElementById('snowCanvas');
+      const dock = document.getElementById('snowDock');
+      const panel = document.getElementById('snowPanel');
+      const toggleBtn = document.getElementById('snowToggle');
+      const gearBtn = document.getElementById('snowGear');
+      const closeBtn = document.getElementById('snowClose');
+      const resetBtn = document.getElementById('snowReset');
+      const avoidBox = document.getElementById('snowAvoid');
+      const ranges = Array.from(panel.querySelectorAll('input[type="range"]'));
+      const styleBtns = Array.from(panel.querySelectorAll('[data-style]'));
+      const ctx = canvas.getContext('2d');
+
+      const clamp = (value, range) => Math.min(range[1], Math.max(range[0], value));
+
+      function load() {
+        const settings = Object.assign({}, DEFAULTS);
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORE));
+          if (raw && typeof raw === 'object') {
+            Object.keys(LIMITS).forEach(key => {
+              if (typeof raw[key] === 'number' && isFinite(raw[key])) settings[key] = clamp(raw[key], LIMITS[key]);
+            });
+            if (['dots', 'flakes', 'mixed'].indexOf(raw.style) !== -1) settings.style = raw.style;
+            settings.avoid = raw.avoid !== false;
+            settings.on = raw.on === true;
+          }
+        } catch (e) {}
+        return settings;
+      }
+
+      function save() {
+        try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) {}
+      }
+
+      let settings = load();
+      let flakes = [];
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let frame = 0;
+      let last = 0;
+      const pointer = { x: -1000, y: -1000, active: false };
+
+      function makeSprite(draw) {
+        const sprite = document.createElement('canvas');
+        sprite.width = 64;
+        sprite.height = 64;
+        draw(sprite.getContext('2d'));
+        return sprite;
+      }
+
+      const dotSprite = makeSprite(g => {
+        const gradient = g.createRadialGradient(32, 32, 0, 32, 32, 30);
+        gradient.addColorStop(0, 'rgba(255,255,255,1)');
+        gradient.addColorStop(0.55, 'rgba(255,255,255,0.85)');
+        gradient.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gradient;
+        g.beginPath();
+        g.arc(32, 32, 30, 0, Math.PI * 2);
+        g.fill();
+      });
+
+      const flakeSprite = makeSprite(g => {
+        g.translate(32, 32);
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 3.5;
+        g.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          g.save();
+          g.rotate(i * Math.PI / 3);
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.lineTo(0, -28);
+          g.moveTo(0, -17);
+          g.lineTo(-7, -24);
+          g.moveTo(0, -17);
+          g.lineTo(7, -24);
+          g.stroke();
+          g.restore();
+        }
+      });
+
+      function spawn(anywhere) {
+        return {
+          x: Math.random() * width,
+          y: anywhere ? Math.random() * height : -20 - Math.random() * height * 0.3,
+          depth: 0.35 + Math.random() * 0.65,
+          phase: Math.random() * Math.PI * 2,
+          sway: 8 + Math.random() * 22,
+          freq: 0.4 + Math.random() * 0.8,
+          rot: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 1.2,
+          kind: Math.random() < 0.5 ? 1 : 0
+        };
+      }
+
+      function targetCount() {
+        const area = (width * height) / (1366 * 768);
+        return Math.round(settings.amount * Math.min(2.2, Math.max(0.5, area)));
+      }
+
+      function syncCount() {
+        const wanted = targetCount();
+        const fresh = flakes.length === 0;
+        while (flakes.length < wanted) flakes.push(spawn(fresh));
+        if (flakes.length > wanted) flakes.length = wanted;
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (frame) syncCount();
+      }
+
+      function step(time) {
+        frame = requestAnimationFrame(step);
+        const dt = Math.min(0.05, (time - last) / 1000 || 0.016);
+        last = time;
+        ctx.clearRect(0, 0, width, height);
+        const base = 55 * settings.speed;
+        const wind = settings.wind * 35;
+        const push = settings.avoid && pointer.active;
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += f.freq * dt * settings.speed;
+          f.rot += f.spin * dt;
+          f.y += base * (0.5 + f.depth) * dt;
+          f.x += (wind * f.depth + Math.cos(f.phase) * f.sway * 0.5) * dt;
+
+          if (push) {
+            const dx = f.x - pointer.x;
+            const dy = f.y - pointer.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < 14400 && d2 > 1) {
+              const d = Math.sqrt(d2);
+              const force = (120 - d) / 120;
+              f.x += (dx / d) * force * 260 * dt;
+              f.y += (dy / d) * force * 130 * dt;
+            }
+          }
+
+          if (f.y > height + 20) {
+            f.y = -20;
+            f.x = Math.random() * width;
+          }
+          if (f.x < -30) f.x = width + 30;
+          else if (f.x > width + 30) f.x = -30;
+
+          const diameter = (4 + f.depth * 8) * settings.size;
+          const useFlake = settings.style === 'flakes' || (settings.style === 'mixed' && f.kind === 1);
+          ctx.globalAlpha = 0.35 + f.depth * 0.6;
+          if (useFlake) {
+            const s = diameter * 1.9;
+            ctx.save();
+            ctx.translate(f.x, f.y);
+            ctx.rotate(f.rot);
+            ctx.drawImage(flakeSprite, -s / 2, -s / 2, s, s);
+            ctx.restore();
+          } else {
+            const s = diameter * 1.1;
+            ctx.drawImage(dotSprite, f.x - s / 2, f.y - s / 2, s, s);
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function start() {
+        if (frame) return;
+        canvas.hidden = false;
+        resize();
+        syncCount();
+        last = performance.now();
+        frame = requestAnimationFrame(step);
+      }
+
+      function stop() {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        flakes = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.hidden = true;
+      }
+
+      function labels() {
+        return LABELS[String(root.lang || 'en').slice(0, 2).toLowerCase()] || LABELS.en;
+      }
+
+      function format(key, value) {
+        if (key === 'amount') return String(Math.round(value));
+        if (key === 'wind') return value === 0 ? '0' : (value < 0 ? '← ' : '→ ') + Math.abs(value).toFixed(1);
+        return '×' + value.toFixed(1);
+      }
+
+      function render() {
+        const t = labels();
+        panel.querySelectorAll('[data-snow-i18n]').forEach(el => { el.textContent = t[el.getAttribute('data-snow-i18n')]; });
+        const label = settings.on ? t.on : t.off;
+        toggleBtn.title = label;
+        toggleBtn.setAttribute('aria-label', label);
+        toggleBtn.setAttribute('aria-pressed', String(settings.on));
+        toggleBtn.classList.toggle('on', settings.on);
+        gearBtn.title = t.settings;
+        gearBtn.setAttribute('aria-label', t.settings);
+        closeBtn.setAttribute('aria-label', t.close);
+        ranges.forEach(input => {
+          const key = input.dataset.key;
+          input.value = settings[key];
+          panel.querySelector('[data-out="' + key + '"]').textContent = format(key, settings[key]);
+        });
+        styleBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.style === settings.style));
+        avoidBox.checked = settings.avoid;
+      }
+
+      function setOpen(open) {
+        panel.hidden = !open;
+        gearBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      function setOn(on) {
+        settings.on = on;
+        save();
+        render();
+        if (on) start();
+        else stop();
+      }
+
+      toggleBtn.addEventListener('click', () => setOn(!settings.on));
+      gearBtn.addEventListener('click', () => setOpen(panel.hidden));
+      closeBtn.addEventListener('click', () => { setOpen(false); gearBtn.focus(); });
+
+      ranges.forEach(input => {
+        input.addEventListener('input', () => {
+          const key = input.dataset.key;
+          const value = parseFloat(input.value);
+          if (!isFinite(value)) return;
+          settings[key] = clamp(value, LIMITS[key]);
+          panel.querySelector('[data-out="' + key + '"]').textContent = format(key, settings[key]);
+          save();
+          if (key === 'amount' && frame) syncCount();
+          if (!settings.on) setOn(true);
+        });
+      });
+
+      styleBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          settings.style = btn.dataset.style;
+          save();
+          render();
+          if (!settings.on) setOn(true);
+        });
+      });
+
+      avoidBox.addEventListener('change', () => {
+        settings.avoid = avoidBox.checked;
+        save();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        const wasOn = settings.on;
+        settings = Object.assign({}, DEFAULTS, { on: wasOn });
+        save();
+        render();
+        if (frame) syncCount();
+      });
+
+      document.addEventListener('pointerdown', event => {
+        if (!panel.hidden && !dock.contains(event.target)) setOpen(false);
+      });
+
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !panel.hidden) {
+          setOpen(false);
+          gearBtn.focus();
+        }
+      });
+
+      window.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse') { pointer.active = false; return; }
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        pointer.active = true;
+      }, { passive: true });
+      document.addEventListener('pointerleave', () => { pointer.active = false; });
+      window.addEventListener('blur', () => { pointer.active = false; });
+      window.addEventListener('resize', () => { if (frame) resize(); });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (frame) { cancelAnimationFrame(frame); frame = 0; }
+        } else if (settings.on && !frame) {
+          last = performance.now();
+          frame = requestAnimationFrame(step);
+        }
+      });
+
+      new MutationObserver(render).observe(root, { attributes: true, attributeFilter: ['lang'] });
+
+      render();
+      if (settings.on) start();
+    })();
   </script>
 </body>
 </html>
