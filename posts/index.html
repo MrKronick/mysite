@@ -129,6 +129,12 @@
     .post-content ul, .post-content ol { margin-left: 20px; margin-bottom: 15px; }
     .post-content li { margin-bottom: 5px; }
     .post-content div { margin-bottom: 10px; }
+    .post-content img, .post-content video, .post-content canvas { display: block; max-width: 100% !important; width: auto; height: auto !important; margin: 12px auto; border-radius: 1rem; }
+    .post-content iframe { display: block; width: 100% !important; max-width: 100% !important; height: auto !important; aspect-ratio: 16 / 9; border: none; margin: 12px 0; border-radius: 1rem; }
+    .post-content figure { max-width: 100%; margin: 15px 0; }
+    .post-content figcaption { color: #a6a6a6; font-size: 0.9rem; text-align: center; margin-top: 6px; }
+    .post-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+    .post-content pre { max-width: 100%; overflow-x: auto; }
     
     .read-more-btn {
         background: transparent;
@@ -498,6 +504,10 @@
           if (!inlineImage && !safeUrl(src, MEDIA_PROTOCOLS)) el.removeAttribute('src');
         }
         if (el.getAttribute('target') === '_blank') el.setAttribute('rel', 'noopener noreferrer');
+        if (tag === 'IMG') {
+          el.setAttribute('loading', 'lazy');
+          el.setAttribute('decoding', 'async');
+        }
         if (tag === 'IFRAME') {
           if (!isTrustedVideo(el.getAttribute('src'))) { el.remove(); return; }
           el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-presentation');
