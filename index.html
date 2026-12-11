@@ -326,13 +326,17 @@
     }
 
     html.lite *, html.lite *::before, html.lite *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; text-shadow: none !important; will-change: auto !important; }
-    html.lite *:not(.loader-ring):not(.fa-spin), html.lite *::before, html.lite *::after { animation: none !important; }
+    html.lite *:not(.loader-ring):not(.fa-spin), html.lite *::before, html.lite *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; animation-fill-mode: forwards !important; }
     html.lite .scroll-reveal { transform: none !important; filter: none !important; transition: opacity 0.35s ease !important; }
     html.lite .name-letter { transform: none !important; filter: none !important; transition: opacity 0.3s ease !important; }
     html.lite { scroll-behavior: auto; }
     .stream-facade { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; background: #0d0d0d; color: #ffffff; border: none; font-family: inherit; font-size: 1.05rem; font-weight: 600; cursor: pointer; }
     .stream-facade i { font-size: 2.6rem; }
     #perfBtn[aria-pressed="true"] { background: #e9e9e9; color: #0a0a0a; }
+
+    html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+    img, svg, a { -webkit-user-drag: none; user-drag: none; }
   </style>
 </head>
 <body>
@@ -1719,6 +1723,18 @@ Developer of CustomTPA</div>
       btn.addEventListener('click', () => apply(!root.classList.contains('lite'), true));
       new MutationObserver(() => apply(root.classList.contains('lite'), false)).observe(root, { attributes: true, attributeFilter: ['lang'] });
       apply(root.classList.contains('lite'), false);
+    })();
+  </script>
+  <script>
+    (function () {
+      const editable = target => target && target.closest && target.closest('input, textarea, [contenteditable="true"]');
+      document.addEventListener('selectstart', event => { if (!editable(event.target)) event.preventDefault(); });
+      document.addEventListener('copy', event => { if (!editable(event.target)) event.preventDefault(); });
+      document.addEventListener('cut', event => { if (!editable(event.target)) event.preventDefault(); });
+      document.addEventListener('dragstart', event => { if (!editable(event.target)) event.preventDefault(); });
+      document.addEventListener('contextmenu', event => {
+        if (event.target && event.target.closest && event.target.closest('img, svg, canvas')) event.preventDefault();
+      });
     })();
   </script>
 </body>
