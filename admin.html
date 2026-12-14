@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Админ-панель MrKronick</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root { --bg: #0a0a0a; --panel: #141414; --panel-2: #1c1c1c; --line: rgba(255,255,255,0.12); --text: #e9e9e9; --muted: #a6a6a6; --dim: #7a7a7a; --btn: #707070; --red: #ff6b6b; --green: #4ade80; --amber: #ffc107; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 1.5rem; line-height: 1.5; }
+    button, input, select, textarea { font-family: inherit; font-size: 1rem; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    :focus-visible { outline: 2px solid #e9e9e9; outline-offset: 2px; }
+    .app { width: 100%; max-width: 1100px; margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .brand { display: flex; align-items: center; gap: 0.8rem; font-size: 1.4rem; font-weight: 700; }
+    .chip { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.8rem; border-radius: 3rem; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+    .chip.online .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.5rem; }
+    .login { max-width: 420px; margin: 12vh auto 0; display: flex; flex-direction: column; gap: 1rem; }
+    .login h1 { font-size: 1.4rem; text-align: center; }
+    .field { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+    .field > label, .label { font-size: 0.85rem; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; gap: 1rem; }
+    .field .count { font-weight: 500; color: var(--dim); font-variant-numeric: tabular-nums; }
+    .field .count.over { color: var(--red); }
+    input[type="text"], input[type="password"], input[type="search"], select, textarea { width: 100%; padding: 0.75rem 0.9rem; border-radius: 0.8rem; border: 1px solid var(--line); background: var(--bg); outline: none; transition: border-color 0.2s ease; }
+    input:focus, select:focus, textarea:focus { border-color: rgba(255,255,255,0.45); }
+    textarea { resize: vertical; min-height: 5rem; }
+    select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #a6a6a6 50%), linear-gradient(135deg, #a6a6a6 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 2.2rem; }
+    .check { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.95rem; }
+    .check input { width: 1.1rem; height: 1.1rem; accent-color: #cdcdcd; cursor: pointer; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1.3rem; border-radius: 3rem; border: 1px solid var(--line); background: var(--panel-2); font-weight: 600; transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease; }
+    .btn:hover:not(:disabled) { background: #2a2a2a; transform: translateY(-1px); }
+    .btn.primary { background: #e9e9e9; color: #0a0a0a; border-color: #e9e9e9; }
+    .btn.primary:hover:not(:disabled) { background: #ffffff; }
+    .btn.danger { color: var(--red); border-color: rgba(255,107,107,0.5); background: rgba(255,107,107,0.08); }
+    .btn.danger:hover:not(:disabled) { background: var(--red); color: #0a0a0a; }
+    .btn.small { padding: 0.45rem 0.85rem; font-size: 0.85rem; }
+    .btn.icon { width: 2.4rem; height: 2.4rem; padding: 0; font-size: 0.9rem; }
+    .btn.block { width: 100%; }
+    .tabs { display: flex; gap: 0.4rem; overflow-x: auto; margin-bottom: 1.2rem; padding-bottom: 0.2rem; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 0 0 auto; padding: 0.65rem 1.2rem; border-radius: 3rem; border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 600; white-space: nowrap; transition: background 0.2s ease, color 0.2s ease; }
+    .tab:hover { color: var(--text); background: var(--panel); }
+    .tab.active { background: var(--btn); color: #ffffff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; gap: 1rem; }
+    .stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 1.2rem; }
+    .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 1.2rem; padding: 1.1rem 1.2rem; }
+    .stat .num { font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat .cap { color: var(--muted); font-size: 0.85rem; }
+    .two { grid-template-columns: 1fr 1fr; }
+    .section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem; }
+    .bar-row { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; gap: 0.3rem 0.8rem; align-items: center; margin-bottom: 0.8rem; }
+    .bar-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; }
+    .bar-row .val { text-align: right; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+    .bar { grid-column: 1 / -1; height: 6px; border-radius: 6px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: #cdcdcd; border-radius: 6px; }
+    .empty { text-align: center; color: var(--dim); padding: 2rem 1rem; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; padding: 0.25rem; border: 1px solid var(--line); border-radius: 3rem; background: var(--bg); margin-bottom: 1rem; }
+    .seg button { border: none; background: transparent; color: var(--muted); padding: 0.6rem; border-radius: 3rem; font-weight: 600; transition: background 0.2s ease, color 0.2s ease; }
+    .seg button.active { background: var(--btn); color: #ffffff; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.4rem; border: 1px solid var(--line); border-bottom: none; border-radius: 0.8rem 0.8rem 0 0; background: var(--panel-2); }
+    .toolbar button { min-width: 2.2rem; height: 2.2rem; padding: 0 0.5rem; border: none; border-radius: 0.5rem; background: transparent; color: var(--text); font-size: 0.9rem; }
+    .toolbar button:hover { background: rgba(255,255,255,0.12); }
+    .toolbar button.on { background: var(--btn); color: #ffffff; }
+    .toolbar .sep { width: 1px; background: var(--line); margin: 0.3rem 0.2rem; }
+    .editor { min-height: 220px; max-height: 520px; overflow-y: auto; padding: 1rem; border: 1px solid var(--line); border-radius: 0 0 0.8rem 0.8rem; background: var(--bg); outline: none; line-height: 1.65; }
+    .editor:focus { border-color: rgba(255,255,255,0.45); }
+    .editor:empty:before { content: attr(data-placeholder); color: var(--dim); pointer-events: none; }
+    .rich h2 { font-size: 1.4rem; margin: 0.6rem 0; }
+    .rich ul, .rich ol { margin: 0.4rem 0 0.6rem 1.4rem; }
+    .rich blockquote { border-left: 3px solid var(--btn); padding-left: 0.8rem; margin: 0.6rem 0; color: var(--muted); font-style: italic; }
+    .rich a { color: #ffffff; text-decoration: underline; }
+    .rich img { max-width: 100%; height: auto; border-radius: 0.6rem; }
+    .banner { display: none; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 0.8rem 1rem; margin-bottom: 1rem; border-radius: 0.8rem; border: 1px solid rgba(255,193,7,0.5); background: rgba(255,193,7,0.08); color: var(--amber); font-size: 0.9rem; }
+    .banner.visible { display: flex; }
+    .options { display: flex; flex-direction: column; gap: 0.8rem; padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; margin-bottom: 1rem; }
+    .preview { margin-top: 1rem; padding: 1.2rem; border: 1px dashed var(--line); border-radius: 1rem; }
+    .preview h3 { font-size: 1.2rem; margin: 0.5rem 0; }
+    .preview .rich { margin-top: 0.8rem; overflow-wrap: anywhere; }
+    .preview .go { display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; border-radius: 3rem; background: var(--btn); color: #ffffff; text-decoration: none; font-weight: 600; }
+    .filters { display: grid; grid-template-columns: 1fr 180px 200px; gap: 0.8rem; margin-bottom: 1rem; }
+    .filters > * { margin: 0; }
+    .bulk { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .bulk .grow { flex: 1; color: var(--muted); font-size: 0.9rem; }
+    .entry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 1rem; margin-bottom: 0.7rem; border: 1px solid var(--line); border-radius: 1.1rem; background: var(--bg); }
+    .entry.selected { border-color: rgba(255,255,255,0.45); }
+    .entry input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: #cdcdcd; cursor: pointer; }
+    .badge { display: inline-block; padding: 0.15rem 0.65rem; border-radius: 3rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 0.4rem; border: 1px solid var(--line); color: var(--text); background: rgba(255,255,255,0.08); }
+    .badge.news { color: var(--amber); border-color: rgba(255,193,7,0.5); background: rgba(255,193,7,0.12); }
+    .badge.notification { color: #ffffff; border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.14); }
+    .entry .ttl { font-weight: 700; overflow-wrap: anywhere; }
+    .entry .snip { color: var(--muted); font-size: 0.85rem; margin-top: 0.2rem; overflow-wrap: anywhere; }
+    .entry .meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-top: 0.4rem; color: var(--dim); font-size: 0.8rem; }
+    .entry .meta i { margin-right: 0.3rem; }
+    .entry .acts { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; max-width: 330px; }
+    .notice { padding: 0.8rem 1rem; border-radius: 0.8rem; border: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+    .result { margin-top: 1rem; padding: 0.9rem 1rem; border-radius: 0.8rem; border: 1px solid var(--line); font-size: 0.9rem; white-space: pre-wrap; }
+    .result.ok { border-color: rgba(74,222,128,0.5); color: var(--green); }
+    .result.bad { border-color: rgba(255,107,107,0.5); color: var(--red); }
+    .push-card { display: flex; gap: 0.8rem; padding: 0.9rem 1rem; border-radius: 1rem; background: var(--panel-2); border: 1px solid var(--line); margin-bottom: 1rem; }
+    .push-card .ic { width: 2.4rem; height: 2.4rem; border-radius: 0.6rem; background: var(--btn); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+    .push-card .t { font-weight: 700; font-size: 0.95rem; overflow-wrap: anywhere; }
+    .push-card .b { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+    .toasts { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); display: flex; flex-direction: column; gap: 0.5rem; z-index: 10000; width: min(92vw, 420px); pointer-events: none; }
+    .toast { padding: 0.85rem 1.1rem; border-radius: 1rem; background: #1c1c1c; border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,0.6); font-size: 0.9rem; animation: toastIn 0.2s ease; }
+    .toast.ok { border-color: rgba(74,222,128,0.5); }
+    .toast.bad { border-color: rgba(255,107,107,0.6); }
+    .toast.warn { border-color: rgba(255,193,7,0.6); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .hidden { display: none !important; }
+    @media (max-width: 800px) {
+      body { padding: 1rem; }
+      .two, .row2, .filters { grid-template-columns: 1fr; }
+      .entry { grid-template-columns: auto minmax(0, 1fr); }
+      .entry .acts { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand"><i class="fas fa-user-shield"></i> Админ-панель</div>
+      <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+        <span class="chip" id="conn"><span class="dot"></span><span id="connText">Не выполнен вход</span></span>
+        <button class="btn small hidden" id="logoutBtn" type="button"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+      </div>
+    </div>
+
+    <form class="card login" id="loginView" autocomplete="off">
+      <h1>Вход</h1>
+      <div class="field" style="margin:0;">
+        <label for="secret">Пароль администратора</label>
+        <input type="password" id="secret" autocomplete="off" spellcheck="false">
+      </div>
+      <label class="check"><input type="checkbox" id="remember"> Запомнить до закрытия вкладки</label>
+      <button class="btn primary block" type="submit" id="loginBtn">Войти</button>
+      <div class="result bad hidden" id="loginError"></div>
+    </form>
+
+    <div id="appView" class="hidden">
+      <div class="tabs" role="tablist" id="tabs">
+        <button class="tab active" type="button" role="tab" data-tab="overview"><i class="fas fa-chart-pie"></i> Обзор</button>
+        <button class="tab" type="button" role="tab" data-tab="create"><i class="fas fa-pen"></i> Создать</button>
+        <button class="tab" type="button" role="tab" data-tab="manage"><i class="fas fa-list"></i> Записи</button>
+        <button class="tab" type="button" role="tab" data-tab="broadcast"><i class="fas fa-bell"></i> Рассылка</button>
+      </div>
+
+      <section class="panel active" id="panel-overview">
+        <div class="grid stats" id="statsGrid"></div>
+        <div class="grid two">
+          <div class="card">
+            <div class="section-title">Самые просматриваемые</div>
+            <div id="topViews"></div>
+          </div>
+          <div class="card">
+            <div class="section-title">Больше всего лайков</div>
+            <div id="topLikes"></div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;"><button class="btn small" type="button" id="refreshOverview"><i class="fas fa-sync"></i> Обновить</button></div>
+      </section>
+
+      <section class="panel" id="panel-create">
+        <div class="card">
+          <div class="banner" id="editBanner">
+            <span><i class="fas fa-edit"></i> Редактирование: <strong id="editTitle"></strong></span>
+            <button class="btn small" type="button" id="cancelEdit">Отменить</button>
+          </div>
+          <div class="seg" id="typeSeg">
+            <button type="button" class="active" data-type="post"><i class="fas fa-file-alt"></i> Пост в ленту</button>
+            <button type="button" data-type="notification"><i class="fas fa-bell"></i> Разовое уведомление</button>
+          </div>
+          <div class="field" id="categoryField">
+            <label for="category">Раздел</label>
+            <select id="category">
+              <option value="post">Обычный пост</option>
+              <option value="news">Новость</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="title">Заголовок <span class="count" id="titleCount">0/300</span></label>
+            <input type="text" id="title" maxlength="400" autocomplete="off">
+          </div>
+          <div class="field">
+            <span class="label">Текст <span class="count" id="contentCount">0 символов</span></span>
+            <div>
+              <div class="toolbar" id="toolbar" role="toolbar">
+                <button type="button" data-cmd="bold" title="Жирный (Ctrl+B)"><i class="fas fa-bold"></i></button>
+                <button type="button" data-cmd="italic" title="Курсив (Ctrl+I)"><i class="fas fa-italic"></i></button>
+                <button type="button" data-cmd="underline" title="Подчёркнутый (Ctrl+U)"><i class="fas fa-underline"></i></button>
+                <button type="button" data-cmd="strikeThrough" title="Зачёркнутый"><i class="fas fa-strikethrough"></i></button>
+                <span class="sep"></span>
+                <button type="button" data-cmd="formatBlock" data-value="<h2>" title="Заголовок"><i class="fas fa-heading"></i></button>
+                <button type="button" data-cmd="insertUnorderedList" title="Маркированный список"><i class="fas fa-list-ul"></i></button>
+                <button type="button" data-cmd="insertOrderedList" title="Нумерованный список"><i class="fas fa-list-ol"></i></button>
+                <button type="button" data-cmd="formatBlock" data-value="<blockquote>" title="Цитата"><i class="fas fa-quote-right"></i></button>
+                <span class="sep"></span>
+                <button type="button" id="tbLink" title="Вставить ссылку"><i class="fas fa-link"></i></button>
+                <button type="button" data-cmd="unlink" title="Убрать ссылку"><i class="fas fa-unlink"></i></button>
+                <button type="button" id="tbImage" title="Вставить картинку по ссылке"><i class="fas fa-image"></i></button>
+                <span class="sep"></span>
+                <button type="button" data-cmd="undo" title="Отменить"><i class="fas fa-undo"></i></button>
+                <button type="button" data-cmd="redo" title="Повторить"><i class="fas fa-redo"></i></button>
+                <button type="button" data-cmd="removeFormat" title="Очистить форматирование"><i class="fas fa-eraser"></i></button>
+              </div>
+              <div class="editor rich" id="content" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Начните писать здесь..."></div>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="link">Ссылка (необязательно)</label>
+              <input type="text" id="link" placeholder="https://" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="linkText">Текст кнопки</label>
+              <input type="text" id="linkText" maxlength="100" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="options" id="pushOptions">
+            <label class="check"><input type="checkbox" id="pushOn" checked> Отправить пуш-уведомление после публикации</label>
+            <div id="pushDetails">
+              <div class="row2">
+                <div class="field" style="margin:0;">
+                  <label for="pushAudience">Кому отправить</label>
+                  <select id="pushAudience">
+                    <option value="all">Всем подписчикам</option>
+                    <option value="ru">Только mrkronick.ru</option>
+                    <option value="site">Только mrkronick.site</option>
+                  </select>
+                </div>
+                <div class="field" style="margin:0;">
+                  <label for="pushTitle">Заголовок пуша <span class="count" id="pushTitleCount">0/120</span></label>
+                  <input type="text" id="pushTitle" maxlength="200" placeholder="По умолчанию — заголовок записи" autocomplete="off">
+                </div>
+              </div>
+              <div class="field" style="margin:1rem 0 0;">
+                <label for="pushBody">Текст пуша <span class="count" id="pushBodyCount">0/400</span></label>
+                <textarea id="pushBody" maxlength="500" placeholder="По умолчанию — начало текста записи"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.7rem; flex-wrap:wrap;">
+            <button class="btn primary" type="button" id="publishBtn"><i class="fas fa-paper-plane"></i> <span id="publishLabel">Опубликовать</span></button>
+            <button class="btn" type="button" id="previewBtn"><i class="fas fa-eye"></i> Предпросмотр</button>
+            <button class="btn" type="button" id="clearBtn"><i class="fas fa-trash-alt"></i> Очистить</button>
+          </div>
+          <div class="result hidden" id="publishResult"></div>
+          <div class="preview hidden" id="preview"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-manage">
+        <div class="card">
+          <div class="filters">
+            <input type="search" id="search" placeholder="Поиск по заголовку и тексту" autocomplete="off">
+            <select id="filterType">
+              <option value="all">Все типы</option>
+              <option value="post">Посты</option>
+              <option value="news">Новости</option>
+              <option value="notification">Уведомления</option>
+            </select>
+            <select id="sortBy">
+              <option value="new">Сначала новые</option>
+              <option value="old">Сначала старые</option>
+              <option value="views">По просмотрам</option>
+              <option value="likes">По лайкам</option>
+              <option value="title">По названию</option>
+            </select>
+          </div>
+          <div class="bulk">
+            <label class="check"><input type="checkbox" id="selectAll"> Выбрать все</label>
+            <span class="grow" id="selectedInfo"></span>
+            <button class="btn small danger" type="button" id="bulkDelete" disabled><i class="fas fa-trash"></i> Удалить выбранные</button>
+            <button class="btn small" type="button" id="exportBtn"><i class="fas fa-download"></i> Резервная копия</button>
+            <button class="btn small" type="button" id="reloadPosts"><i class="fas fa-sync"></i> Обновить</button>
+          </div>
+          <div id="postsList"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-broadcast">
+        <div class="card" style="max-width: 720px;">
+          <div class="section-title">Отдельное уведомление</div>
+          <div class="notice">Уведомление откроет страницу на том сайте, где человек подписался: подписчики .ru попадут на mrkronick.ru, подписчики .site — на mrkronick.site.</div>
+          <div class="push-card"><div class="ic"><i class="fas fa-bell"></i></div><div><div class="t" id="bcPreviewTitle"></div><div class="b" id="bcPreviewBody"></div></div></div>
+          <div class="field">
+            <label for="bcTitle">Заголовок <span class="count" id="bcTitleCount">0/120</span></label>
+            <input type="text" id="bcTitle" maxlength="200" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="bcBody">Текст <span class="count" id="bcBodyCount">0/400</span></label>
+            <textarea id="bcBody" maxlength="500"></textarea>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="bcDest">Куда ведёт</label>
+              <select id="bcDest">
+                <option value="/">Главная страница</option>
+                <option value="/posts/">Страница постов</option>
+                <option value="https://www.twitch.tv/mrkronickorig">Twitch-канал</option>
+                <option value="custom">Свой путь на сайте</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bcAudience">Кому</label>
+              <select id="bcAudience">
+                <option value="all">Всем подписчикам</option>
+                <option value="ru">Только mrkronick.ru</option>
+                <option value="site">Только mrkronick.site</option>
+              </select>
+            </div>
+          </div>
+          <div class="field hidden" id="bcCustomField">
+            <label for="bcCustom">Путь на сайте</label>
+            <input type="text" id="bcCustom" placeholder="/posts/#post-123" autocomplete="off">
+          </div>
+          <button class="btn primary" type="button" id="bcSend"><i class="fas fa-paper-plane"></i> Отправить</button>
+          <div class="result hidden" id="bcResult"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script>
+    const API_URL = 'https://api.mrkronick.site';
+    const SESSION_KEY = 'admin_session';
+    const DRAFT_KEY = 'mrkronick_draft';
+    const SITE_PATHS = { ru: 'https://mrkronick.ru', site: 'https://mrkronick.site' };
+    const LIMITS = { title: 300, content: 50000, linkText: 100, link: 2000, pushTitle: 120, pushBody: 400 };
+
+    const ALLOWED_TAGS = new Set(['A','B','STRONG','I','EM','U','S','STRIKE','SUB','SUP','P','BR','HR','DIV','SPAN','FONT','H1','H2','H3','H4','H5','H6','BLOCKQUOTE','PRE','CODE','UL','OL','LI','IMG','FIGURE','FIGCAPTION','VIDEO','SOURCE','IFRAME','TABLE','THEAD','TBODY','TR','TH','TD']);
+    const DROP_TAGS = new Set(['SCRIPT','STYLE','TEMPLATE','NOSCRIPT','OBJECT','EMBED','FORM','TEXTAREA','SELECT']);
+    const ALLOWED_ATTRS = new Set(['href','src','alt','title','width','height','color','size','face','target','controls','poster','colspan','rowspan','allowfullscreen','style']);
+    const ALLOWED_STYLES = ['color','background-color','font-size','font-weight','font-style','text-decoration','text-align'];
+    const VIDEO_HOSTS = ['www.youtube.com','www.youtube-nocookie.com','rutube.ru','player.twitch.tv','vk.com','vkvideo.ru'];
+    const LINK_PROTOCOLS = ['http:','https:','mailto:','tg:'];
+    const MEDIA_PROTOCOLS = ['http:','https:'];
+
+    function safeUrl(value, protocols) {
+      const url = String(value ?? '').trim();
+      if (!url) return '';
+      try {
+        return protocols.includes(new URL(url, location.href).protocol) ? url : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function isTrustedVideo(value) {
+      try {
+        const url = new URL(value, location.href);
+        return url.protocol === 'https:' && VIDEO_HOSTS.includes(url.hostname);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function sanitizeHtml(html) {
+      const doc = new DOMParser().parseFromString(String(html ?? ''), 'text/html');
+      Array.from(doc.body.querySelectorAll('*')).reverse().forEach(el => {
+        const tag = el.tagName.toUpperCase();
+        if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml' || DROP_TAGS.has(tag)) { el.remove(); return; }
+        if (!ALLOWED_TAGS.has(tag)) { el.replaceWith(...el.childNodes); return; }
+
+        const style = ALLOWED_STYLES
+          .map(name => [name, el.style.getPropertyValue(name)])
+          .filter(([, v]) => v)
+          .map(([name, v]) => `${name}: ${v}`)
+          .join('; ');
+
+        Array.from(el.attributes).forEach(attr => {
+          if (!ALLOWED_ATTRS.has(attr.name)) el.removeAttribute(attr.name);
+        });
+        if (style) el.setAttribute('style', style);
+        else el.removeAttribute('style');
+
+        if (el.hasAttribute('href') && !safeUrl(el.getAttribute('href'), LINK_PROTOCOLS)) el.removeAttribute('href');
+        if (el.hasAttribute('poster') && !safeUrl(el.getAttribute('poster'), MEDIA_PROTOCOLS)) el.removeAttribute('poster');
+        if (el.hasAttribute('src')) {
+          const src = el.getAttribute('src');
+          const inlineImage = tag === 'IMG' && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(src);
+          if (!inlineImage && !safeUrl(src, MEDIA_PROTOCOLS)) el.removeAttribute('src');
+        }
+        if (el.getAttribute('target') === '_blank') el.setAttribute('rel', 'noopener noreferrer');
+        if (tag === 'IFRAME') {
+          if (!isTrustedVideo(el.getAttribute('src'))) { el.remove(); return; }
+          el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-presentation');
+        }
+      });
+      return doc.body.innerHTML;
+    }
+
+    const $ = id => document.getElementById(id);
+
+    function h(tag, attrs, ...kids) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        for (const [key, value] of Object.entries(attrs)) {
+          if (value === false || value == null) continue;
+          if (key === 'class') node.className = value;
+          else if (key === 'text') node.textContent = value;
+          else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+          else node.setAttribute(key, value === true ? '' : value);
+        }
+      }
+      kids.flat().forEach(kid => {
+        if (kid == null || kid === false) return;
+        node.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+      });
+      return node;
+    }
+
+    function icon(name) {
+      return h('i', { class: 'fas fa-' + name });
+    }
+
+    let secret = '';
+    let posts = [];
+    let editId = null;
+    let contentType = 'post';
+    const selected = new Set();
+
+    class ApiError extends Error {
+      constructor(status, message) {
+        super(message);
+        this.status = status;
+      }
+    }
+
+    async function api(path, options = {}) {
+      const headers = { Authorization: 'Bearer ' + secret };
+      if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+      let res;
+      try {
+        res = await fetch(API_URL + path, {
+          method: options.method || 'GET',
+          headers,
+          body: options.body !== undefined ? JSON.stringify(options.body) : undefined
+        });
+      } catch (e) {
+        throw new ApiError(0, 'Нет связи с сервером');
+      }
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok) {
+        const known = { 401: 'Неверный пароль', 429: 'Слишком много попыток. Подождите 15 минут', 413: 'Слишком большой объём данных', 404: 'Не найдено' };
+        const detail = data && typeof data.error === 'string' ? data.error : '';
+        throw new ApiError(res.status, res.status === 400 && detail ? 'Сервер отклонил данные: ' + detail : (known[res.status] || detail || 'Ошибка сервера (' + res.status + ')'));
+      }
+      return data;
+    }
+
+    function toast(text, kind) {
+      const node = h('div', { class: 'toast ' + (kind || '') , text });
+      $('toasts').append(node);
+      setTimeout(() => node.remove(), 4200);
+    }
+
+    function handleError(error) {
+      if (error instanceof ApiError && error.status === 401 && secret) {
+        logout();
+        showLoginError('Сессия завершена: неверный пароль');
+        return;
+      }
+      toast(error.message || 'Ошибка', 'bad');
+    }
+
+    function textOf(html) {
+      const doc = new DOMParser().parseFromString(String(html ?? ''), 'text/html');
+      return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function shorten(value, max) {
+      const textValue = String(value);
+      return textValue.length > max ? textValue.slice(0, max - 1).trimEnd() + '…' : textValue;
+    }
+
+    function postKind(post) {
+      if (post.type === 'notification') return 'notification';
+      return post.category === 'news' ? 'news' : 'post';
+    }
+
+    const KIND_NAMES = { post: 'Пост', news: 'Новость', notification: 'Уведомление' };
+
+    function postHash(post) {
+      return (post.type === 'notification' ? '#notify-' : '#post-') + post.id;
+    }
+
+    function setConnected(on) {
+      $('conn').classList.toggle('online', on);
+      $('connText').textContent = on ? 'Подключено' : 'Не выполнен вход';
+      $('logoutBtn').classList.toggle('hidden', !on);
+      $('loginView').classList.toggle('hidden', on);
+      $('appView').classList.toggle('hidden', !on);
+    }
+
+    function showLoginError(text) {
+      const box = $('loginError');
+      box.textContent = text;
+      box.classList.toggle('hidden', !text);
+    }
+
+    async function login(value, remember) {
+      secret = value;
+      $('loginBtn').disabled = true;
+      showLoginError('');
+      try {
+        posts = await api('/admin/posts');
+        if (!Array.isArray(posts)) throw new ApiError(500, 'Неожиданный ответ сервера');
+        if (remember) {
+          try { sessionStorage.setItem(SESSION_KEY, value); } catch (e) {}
+        }
+        $('secret').value = '';
+        setConnected(true);
+        activateTab('overview');
+        loadDraft();
+      } catch (error) {
+        secret = '';
+        showLoginError(error.message);
+      } finally {
+        $('loginBtn').disabled = false;
+      }
+    }
+
+    function logout() {
+      secret = '';
+      posts = [];
+      selected.clear();
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+      setConnected(false);
+    }
+
+    function activateTab(name) {
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === name));
+      document.querySelectorAll('.panel').forEach(panel => panel.classList.toggle('active', panel.id === 'panel-' + name));
+      if (name === 'overview') loadOverview();
+      if (name === 'manage') loadPosts();
+    }
+
+    async function loadPosts() {
+      try {
+        posts = await api('/admin/posts');
+        const ids = new Set(posts.map(p => p.id));
+        Array.from(selected).forEach(id => { if (!ids.has(id)) selected.delete(id); });
+        renderPosts();
+      } catch (error) {
+        handleError(error);
+      }
+    }
+
+    function topList(container, items, key) {
+      container.replaceChildren();
+      const rows = items.filter(p => (Number(p[key]) || 0) > 0).sort((a, b) => (Number(b[key]) || 0) - (Number(a[key]) || 0)).slice(0, 5);
+      if (!rows.length) {
+        container.append(h('div', { class: 'empty', text: 'Пока нет данных' }));
+        return;
+      }
+      const max = Number(rows[0][key]) || 1;
+      rows.forEach(p => {
+        const value = Number(p[key]) || 0;
+        container.append(h('div', { class: 'bar-row' },
+          h('div', { class: 'name', text: p.title || '(без названия)', title: p.title || '' }),
+          h('div', { class: 'val', text: String(value) }),
+          h('div', { class: 'bar' }, h('span', { style: 'width:' + Math.max(3, Math.round(value / max * 100)) + '%' }))
+        ));
+      });
+    }
+
+    async function loadOverview() {
+      try {
+        const [list, stats] = await Promise.all([api('/admin/posts'), api('/admin/stats')]);
+        posts = list;
+        const grid = $('statsGrid');
+        grid.replaceChildren();
+        const subs = stats.subscribers || {};
+        const cards = [
+          ['Постов', stats.counts.post], ['Новостей', stats.counts.news], ['Уведомлений', stats.counts.notification],
+          ['Просмотров', stats.views], ['Лайков', stats.likes],
+          ['Подписчиков', subs.total + (subs.truncated ? '+' : '')], ['С mrkronick.ru', subs.ru], ['С mrkronick.site', subs.site]
+        ];
+        if (subs.unknown) cards.push(['Без пометки сайта', subs.unknown]);
+        cards.forEach(([caption, value]) => grid.append(h('div', { class: 'stat' }, h('div', { class: 'num', text: String(value ?? 0) }), h('div', { class: 'cap', text: caption }))));
+        topList($('topViews'), posts, 'views');
+        topList($('topLikes'), posts, 'likes');
+      } catch (error) {
+        handleError(error);
+      }
+    }
+
+    function visiblePosts() {
+      const query = $('search').value.trim().toLowerCase();
+      const kind = $('filterType').value;
+      const sort = $('sortBy').value;
+      let list = posts.filter(p => kind === 'all' || postKind(p) === kind);
+      if (query) list = list.filter(p => (String(p.title || '') + ' ' + textOf(p.content)).toLowerCase().includes(query));
+      const num = (p, k) => Number(p[k]) || 0;
+      const order = {
+        new: (a, b) => Number(b.id) - Number(a.id),
+        old: (a, b) => Number(a.id) - Number(b.id),
+        views: (a, b) => num(b, 'views') - num(a, 'views'),
+        likes: (a, b) => num(b, 'likes') - num(a, 'likes'),
+        title: (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ru')
+      };
+      return list.sort(order[sort] || order.new);
+    }
+
+    function updateBulk() {
+      const count = selected.size;
+      $('selectedInfo').textContent = count ? 'Выбрано: ' + count : '';
+      $('bulkDelete').disabled = count === 0;
+      const shown = visiblePosts();
+      $('selectAll').checked = shown.length > 0 && shown.every(p => selected.has(p.id));
+    }
+
+    function renderPosts() {
+      const list = $('postsList');
+      list.replaceChildren();
+      const shown = visiblePosts();
+      if (!shown.length) {
+        list.append(h('div', { class: 'empty', text: posts.length ? 'Ничего не найдено' : 'Записей пока нет' }));
+        updateBulk();
+        return;
+      }
+      shown.forEach(post => {
+        const kind = postKind(post);
+        const box = h('input', { type: 'checkbox', 'aria-label': 'Выбрать запись' });
+        box.checked = selected.has(post.id);
+        box.addEventListener('change', () => {
+          if (box.checked) selected.add(post.id); else selected.delete(post.id);
+          item.classList.toggle('selected', box.checked);
+          updateBulk();
+        });
+        const action = (name, label, handler, extra) => h('button', { type: 'button', class: 'btn icon' + (extra ? ' ' + extra : ''), title: label, 'aria-label': label, onclick: handler }, icon(name));
+        const item = h('div', { class: 'entry' + (box.checked ? ' selected' : '') },
+          box,
+          h('div', {},
+            h('span', { class: 'badge ' + kind, text: KIND_NAMES[kind] }),
+            h('div', { class: 'ttl', text: post.title || '(без названия)' }),
+            h('div', { class: 'snip', text: shorten(textOf(post.content), 140) }),
+            h('div', { class: 'meta' },
+              h('span', {}, icon('calendar'), post.date || ''),
+              h('span', {}, icon('heart'), String(post.likes || 0)),
+              h('span', {}, icon('eye'), String(post.views || 0)),
+              post.link ? h('span', {}, icon('link'), 'со ссылкой') : null
+            )
+          ),
+          h('div', { class: 'acts' },
+            action('edit', 'Редактировать', () => startEdit(post)),
+            action('copy', 'Дублировать', () => duplicatePost(post)),
+            action('bell', 'Отправить пуш ещё раз', () => resendPush(post)),
+            h('button', { type: 'button', class: 'btn small', title: 'Копировать ссылку на mrkronick.ru', onclick: () => copyLink(post, 'ru') }, icon('link'), 'ru'),
+            h('button', { type: 'button', class: 'btn small', title: 'Копировать ссылку на mrkronick.site', onclick: () => copyLink(post, 'site') }, icon('link'), 'site'),
+            action('trash', 'Удалить', () => deletePost(post), 'danger')
+          )
+        );
+        list.append(item);
+      });
+      updateBulk();
+    }
+
+    async function copyLink(post, site) {
+      const url = SITE_PATHS[site] + '/posts/' + postHash(post);
+      try {
+        await navigator.clipboard.writeText(url);
+        toast('Ссылка скопирована', 'ok');
+      } catch (e) {
+        window.prompt('Скопируйте ссылку:', url);
+      }
+    }
+
+    async function deletePost(post) {
+      if (!window.confirm('Удалить «' + (post.title || 'без названия') + '»? Это нельзя отменить.')) return;
+      try {
+        await api('/admin/post/' + encodeURIComponent(post.id), { method: 'DELETE' });
+        selected.delete(post.id);
+        toast('Запись удалена', 'ok');
+        loadPosts();
+      } catch (error) {
+        handleError(error);
+      }
+    }
+
+    async function bulkDelete() {
+      const ids = Array.from(selected);
+      if (!ids.length) return;
+      if (!window.confirm('Удалить выбранные записи (' + ids.length + ')? Это нельзя отменить.')) return;
+      try {
+        let removed = 0;
+        for (let i = 0; i < ids.length; i += 200) {
+          const result = await api('/admin/posts/delete', { method: 'POST', body: { ids: ids.slice(i, i + 200) } });
+          removed += result.removed || 0;
+        }
+        selected.clear();
+        toast('Удалено записей: ' + removed, 'ok');
+        loadPosts();
+      } catch (error) {
+        handleError(error);
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(posts, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = h('a', { href: url, download: 'posts-backup-' + new Date().toISOString().slice(0, 10) + '.json' });
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function describeSend(result) {
+      if (result.error) return { ok: false, text: 'Пуш не отправлен: ' + result.error };
+      let text = 'Отправлено: ' + (result.sent || 0);
+      if (result.failed) text += '\nНе доставлено: ' + result.failed;
+      if (result.removed) text += '\nУдалено устаревших подписок: ' + result.removed;
+      if (result.truncated) text += '\nДостигнут лимит одной рассылки — часть подписчиков не получила уведомление';
+      return { ok: true, text };
+    }
+
+    async function sendPush(payload) {
+      const result = await api('/send-notification', { method: 'POST', body: payload });
+      return describeSend(result);
+    }
+
+    async function resendPush(post) {
+      const audience = window.prompt('Кому отправить? Введите: all — всем, ru — только mrkronick.ru, site — только mrkronick.site', 'all');
+      if (audience === null) return;
+      if (['all', 'ru', 'site'].indexOf(audience.trim()) === -1) { toast('Допустимо: all, ru или site', 'warn'); return; }
+      try {
+        const result = await sendPush({
+          title: shorten(post.title || 'MrKronick', LIMITS.pushTitle),
+          body: shorten(textOf(post.content), 100) || 'Новая запись',
+          url: '/posts/' + postHash(post),
+          site: audience.trim()
+        });
+        toast(result.text.split('\n')[0], result.ok ? 'ok' : 'bad');
+      } catch (error) {
+        handleError(error);
+      }
+    }
+
+    const editor = $('content');
+    const fields = { title: $('title'), link: $('link'), linkText: $('linkText'), category: $('category'), pushTitle: $('pushTitle'), pushBody: $('pushBody'), pushOn: $('pushOn'), pushAudience: $('pushAudience') };
+
+    function setCount(id, value, max, unit) {
+      const node = $(id);
+      node.textContent = unit ? value + ' ' + unit : value + '/' + max;
+      node.classList.toggle('over', max > 0 && value > max);
+    }
+
+    function updateCounters() {
+      setCount('titleCount', fields.title.value.length, LIMITS.title);
+      setCount('contentCount', textOf(editor.innerHTML).length, 0, 'символов');
+      setCount('pushTitleCount', fields.pushTitle.value.length, LIMITS.pushTitle);
+      setCount('pushBodyCount', fields.pushBody.value.length, LIMITS.pushBody);
+    }
+
+    function saveDraft() {
+      if (editId) return;
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+          type: contentType,
+          title: fields.title.value,
+          content: editor.innerHTML,
+          link: fields.link.value,
+          linkText: fields.linkText.value,
+          category: fields.category.value
+        }));
+      } catch (e) {}
+    }
+
+    function loadDraft() {
+      if (editId) return;
+      try {
+        const draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
+        if (!draft || typeof draft !== 'object') return;
+        setType(draft.type === 'notification' ? 'notification' : 'post');
+        fields.title.value = String(draft.title || '');
+        editor.innerHTML = sanitizeHtml(draft.content || '');
+        fields.link.value = String(draft.link || '');
+        fields.linkText.value = String(draft.linkText || '');
+        fields.category.value = draft.category === 'news' ? 'news' : 'post';
+        updateCounters();
+      } catch (e) {}
+    }
+
+    function clearForm() {
+      fields.title.value = '';
+      editor.innerHTML = '';
+      fields.link.value = '';
+      fields.linkText.value = '';
+      fields.category.value = 'post';
+      fields.pushTitle.value = '';
+      fields.pushBody.value = '';
+      $('preview').classList.add('hidden');
+      updateCounters();
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    }
+
+    function setType(type) {
+      contentType = type;
+      document.querySelectorAll('#typeSeg button').forEach(btn => btn.classList.toggle('active', btn.dataset.type === type));
+      $('categoryField').classList.toggle('hidden', type !== 'post');
+    }
+
+    function setResult(id, text, ok) {
+      const box = $(id);
+      box.textContent = text;
+      box.classList.toggle('hidden', !text);
+      box.classList.toggle('ok', Boolean(text) && ok);
+      box.classList.toggle('bad', Boolean(text) && !ok);
+    }
+
+    function collectForm() {
+      const title = fields.title.value.trim();
+      const html = sanitizeHtml(editor.innerHTML).trim();
+      const link = fields.link.value.trim();
+      const linkText = fields.linkText.value.trim();
+      if (!title) return { error: 'Введите заголовок' };
+      if (!textOf(html) && !/<img\b/i.test(html)) return { error: 'Введите текст' };
+      if (title.length > LIMITS.title) return { error: 'Заголовок длиннее ' + LIMITS.title + ' символов' };
+      if (html.length > LIMITS.content) return { error: 'Текст слишком длинный' };
+      if (linkText.length > LIMITS.linkText) return { error: 'Текст кнопки длиннее ' + LIMITS.linkText + ' символов' };
+      if (link) {
+        let ok = false;
+        try { ok = ['http:', 'https:', 'mailto:', 'tg:'].indexOf(new URL(link).protocol) !== -1 && link.length <= LIMITS.link; } catch (e) {}
+        if (!ok) return { error: 'Ссылка должна быть полной и начинаться с http://, https://, mailto: или tg:' };
+      }
+      return { title, content: html, link, linkText };
+    }
+
+    async function publish() {
+      const form = collectForm();
+      if (form.error) { setResult('publishResult', form.error, false); return; }
+      const button = $('publishBtn');
+      button.disabled = true;
+      setResult('publishResult', 'Сохранение...', true);
+      try {
+        if (editId) {
+          const body = { title: form.title, content: form.content, link: form.link, linkText: form.linkText };
+          if (contentType === 'post') body.category = fields.category.value;
+          await api('/admin/post/' + encodeURIComponent(editId), { method: 'PUT', body });
+          setResult('publishResult', 'Изменения сохранены', true);
+          toast('Изменения сохранены', 'ok');
+          cancelEdit(true);
+          return;
+        }
+        const created = await api('/create-content', { method: 'POST', body: {
+          type: contentType,
+          category: contentType === 'post' ? fields.category.value : 'post',
+          title: form.title, content: form.content, link: form.link, linkText: form.linkText
+        } });
+        const item = created.item;
+        let message = 'Опубликовано';
+        let ok = true;
+        if (fields.pushOn.checked) {
+          try {
+            const pushTitle = fields.pushTitle.value.trim() || form.title;
+            const pushBody = fields.pushBody.value.trim() || shorten(textOf(form.content), 100) || 'Новая запись';
+            const sent = await sendPush({
+              title: shorten(pushTitle, LIMITS.pushTitle),
+              body: shorten(pushBody, LIMITS.pushBody),
+              url: '/posts/' + postHash(item),
+              site: fields.pushAudience.value
+            });
+            message += '\n' + sent.text;
+            ok = sent.ok;
+          } catch (error) {
+            message += '\nПуш не отправлен: ' + error.message;
+            ok = false;
+          }
+        }
+        setResult('publishResult', message, ok);
+        toast(ok ? 'Опубликовано' : 'Опубликовано, но пуш не отправлен', ok ? 'ok' : 'warn');
+        clearForm();
+      } catch (error) {
+        setResult('publishResult', error.message, false);
+        handleError(error);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function startEdit(post) {
+      editId = post.id;
+      setType(post.type === 'notification' ? 'notification' : 'post');
+      $('typeSeg').classList.add('hidden');
+      $('editBanner').classList.add('visible');
+      $('editTitle').textContent = post.title || '';
+      $('pushOptions').classList.add('hidden');
+      fields.category.value = post.category === 'news' ? 'news' : 'post';
+      fields.title.value = post.title || '';
+      editor.innerHTML = sanitizeHtml(post.content || '');
+      fields.link.value = post.link || '';
+      fields.linkText.value = post.linkText || '';
+      $('publishLabel').textContent = 'Сохранить';
+      setResult('publishResult', '', true);
+      updateCounters();
+      activateTab('create');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit(keepResult) {
+      editId = null;
+      $('typeSeg').classList.remove('hidden');
+      $('editBanner').classList.remove('visible');
+      $('pushOptions').classList.remove('hidden');
+      $('publishLabel').textContent = 'Опубликовать';
+      clearForm();
+      setType('post');
+      if (keepResult !== true) setResult('publishResult', '', true);
+    }
+
+    function duplicatePost(post) {
+      cancelEdit();
+      setType(post.type === 'notification' ? 'notification' : 'post');
+      fields.category.value = post.category === 'news' ? 'news' : 'post';
+      fields.title.value = shorten((post.title || '') + ' (копия)', LIMITS.title);
+      editor.innerHTML = sanitizeHtml(post.content || '');
+      fields.link.value = post.link || '';
+      fields.linkText.value = post.linkText || '';
+      fields.pushOn.checked = false;
+      updateCounters();
+      saveDraft();
+      activateTab('create');
+      toast('Копия открыта в редакторе', 'ok');
+    }
+
+    function renderPreview() {
+      const box = $('preview');
+      const form = collectForm();
+      box.replaceChildren();
+      box.classList.remove('hidden');
+      if (form.error) {
+        box.append(h('div', { class: 'empty', text: form.error }));
+        return;
+      }
+      const kind = contentType === 'notification' ? 'notification' : (fields.category.value === 'news' ? 'news' : 'post');
+      const body = h('div', { class: 'rich' });
+      body.innerHTML = form.content;
+      box.append(h('span', { class: 'badge ' + kind, text: KIND_NAMES[kind] }), h('h3', { text: form.title }), body);
+      if (form.link) box.append(h('a', { class: 'go', href: form.link, target: '_blank', rel: 'noopener noreferrer', text: form.linkText || 'Подробнее' }));
+    }
+
+    function format(command, value) {
+      editor.focus();
+      try { document.execCommand(command, false, value || null); } catch (e) {}
+      updateToolbar();
+      onEditorInput();
+    }
+
+    function updateToolbar() {
+      document.querySelectorAll('#toolbar [data-cmd]').forEach(btn => {
+        const command = btn.dataset.cmd;
+        if (['bold', 'italic', 'underline', 'strikeThrough'].indexOf(command) === -1) return;
+        let state = false;
+        try { state = document.queryCommandState(command); } catch (e) {}
+        btn.classList.toggle('on', state);
+      });
+    }
+
+    function onEditorInput() {
+      updateCounters();
+      saveDraft();
+    }
+
+    function askUrl(message, protocols) {
+      const value = window.prompt(message, 'https://');
+      if (!value) return '';
+      const url = value.trim();
+      try {
+        if (protocols.indexOf(new URL(url).protocol) !== -1) return url;
+      } catch (e) {}
+      toast('Нужна полная ссылка, например https://example.com', 'warn');
+      return '';
+    }
+
+    function bcDestination() {
+      const value = $('bcDest').value;
+      if (value !== 'custom') return value;
+      const custom = $('bcCustom').value.trim();
+      return custom.startsWith('/') ? custom : '/' + custom;
+    }
+
+    function updateBroadcastPreview() {
+      const title = $('bcTitle').value;
+      const body = $('bcBody').value;
+      $('bcPreviewTitle').textContent = title || 'Заголовок уведомления';
+      $('bcPreviewBody').textContent = body || 'Текст уведомления';
+      setCount('bcTitleCount', title.length, LIMITS.pushTitle);
+      setCount('bcBodyCount', body.length, LIMITS.pushBody);
+    }
+
+    async function sendBroadcast() {
+      const title = $('bcTitle').value.trim();
+      const body = $('bcBody').value.trim();
+      if (!title || !body) { setResult('bcResult', 'Заполните заголовок и текст', false); return; }
+      if (title.length > LIMITS.pushTitle || body.length > LIMITS.pushBody) { setResult('bcResult', 'Текст длиннее допустимого', false); return; }
+      const where = $('bcAudience').selectedOptions[0].textContent.toLowerCase();
+      if (!window.confirm('Отправить уведомление: ' + where + '?')) return;
+      const button = $('bcSend');
+      button.disabled = true;
+      setResult('bcResult', 'Отправка...', true);
+      try {
+        const result = await sendPush({ title, body, url: bcDestination(), site: $('bcAudience').value });
+        setResult('bcResult', result.text, result.ok);
+        if (result.ok) toast('Уведомление отправлено', 'ok');
+      } catch (error) {
+        setResult('bcResult', error.message, false);
+        handleError(error);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    $('loginView').addEventListener('submit', event => {
+      event.preventDefault();
+      const value = $('secret').value;
+      if (!value) { showLoginError('Введите пароль'); return; }
+      login(value, $('remember').checked);
+    });
+    $('logoutBtn').addEventListener('click', logout);
+    $('tabs').addEventListener('click', event => {
+      const tab = event.target.closest('.tab');
+      if (tab) activateTab(tab.dataset.tab);
+    });
+    $('refreshOverview').addEventListener('click', loadOverview);
+    $('reloadPosts').addEventListener('click', loadPosts);
+    $('exportBtn').addEventListener('click', exportBackup);
+    $('bulkDelete').addEventListener('click', bulkDelete);
+    ['search', 'filterType', 'sortBy'].forEach(id => $(id).addEventListener('input', renderPosts));
+    $('selectAll').addEventListener('change', event => {
+      visiblePosts().forEach(p => { if (event.target.checked) selected.add(p.id); else selected.delete(p.id); });
+      renderPosts();
+    });
+
+    document.querySelectorAll('#typeSeg button').forEach(btn => btn.addEventListener('click', () => { setType(btn.dataset.type); saveDraft(); }));
+    $('publishBtn').addEventListener('click', publish);
+    $('previewBtn').addEventListener('click', renderPreview);
+    $('cancelEdit').addEventListener('click', () => cancelEdit());
+    $('clearBtn').addEventListener('click', () => {
+      if (editId) return;
+      if (!textOf(editor.innerHTML) && !fields.title.value && !window.confirm('Очистить форму?')) return;
+      if ((textOf(editor.innerHTML) || fields.title.value) && !window.confirm('Очистить форму и черновик?')) return;
+      clearForm();
+    });
+    fields.pushOn.addEventListener('change', () => $('pushDetails').classList.toggle('hidden', !fields.pushOn.checked));
+    [fields.title, fields.link, fields.linkText, fields.category, fields.pushTitle, fields.pushBody].forEach(node => node.addEventListener('input', () => { updateCounters(); saveDraft(); }));
+
+    $('toolbar').addEventListener('mousedown', event => event.preventDefault());
+    $('toolbar').addEventListener('click', event => {
+      const btn = event.target.closest('button');
+      if (!btn) return;
+      if (btn.id === 'tbLink') {
+        const url = askUrl('Адрес ссылки:', ['http:', 'https:', 'mailto:', 'tg:']);
+        if (url) format('createLink', url);
+      } else if (btn.id === 'tbImage') {
+        const url = askUrl('Адрес картинки:', ['http:', 'https:']);
+        if (url) format('insertImage', url);
+      } else if (btn.dataset.cmd) {
+        format(btn.dataset.cmd, btn.dataset.value);
+      }
+    });
+    editor.addEventListener('input', onEditorInput);
+    editor.addEventListener('keyup', updateToolbar);
+    editor.addEventListener('mouseup', updateToolbar);
+    editor.addEventListener('paste', event => {
+      event.preventDefault();
+      const plain = (event.clipboardData || window.clipboardData).getData('text/plain');
+      document.execCommand('insertText', false, plain);
+    });
+    editor.addEventListener('keydown', event => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === 'b') { event.preventDefault(); format('bold'); }
+      else if (key === 'i') { event.preventDefault(); format('italic'); }
+      else if (key === 'u') { event.preventDefault(); format('underline'); }
+    });
+    document.addEventListener('keydown', event => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && $('panel-create').classList.contains('active') && secret) {
+        event.preventDefault();
+        publish();
+      }
+    });
+
+    ['bcTitle', 'bcBody'].forEach(id => $(id).addEventListener('input', updateBroadcastPreview));
+    $('bcDest').addEventListener('change', () => $('bcCustomField').classList.toggle('hidden', $('bcDest').value !== 'custom'));
+    $('bcSend').addEventListener('click', sendBroadcast);
+
+    try { document.execCommand('styleWithCSS', false, false); } catch (e) {}
+    updateCounters();
+    updateBroadcastPreview();
+
+    (function restore() {
+      let saved = '';
+      try { saved = sessionStorage.getItem(SESSION_KEY) || ''; } catch (e) {}
+      if (saved) login(saved, true);
+    })();
+  </script>
+</body>
+</html>
