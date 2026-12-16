@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>MrKronick — Android</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { min-height: 100vh; background: #0a0a0a; color: #e9e9e9; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.6; padding: 2rem 1.2rem 3rem; -webkit-user-select: none; user-select: none; }
+    main { max-width: 560px; margin: 0 auto; }
+    .logo { width: 96px; height: 96px; border-radius: 50%; display: block; margin-bottom: 1.2rem; -webkit-user-drag: none; }
+    h1 { font-size: clamp(1.8rem, 6vw, 2.4rem); margin-bottom: 0.5rem; }
+    .lead { color: #a6a6a6; margin-bottom: 2rem; }
+    .btn { display: inline-block; padding: 0.95rem 2.2rem; border-radius: 3rem; background: #e9e9e9; color: #0a0a0a; font-weight: 700; text-decoration: none; font-size: 1.05rem; }
+    .btn:active { background: #c9c9c9; }
+    .meta { margin-top: 1rem; font-size: 0.85rem; color: #8a8a8a; word-break: break-all; }
+    section { margin-top: 2.4rem; padding-top: 1.6rem; border-top: 1px solid rgba(255,255,255,0.12); }
+    h2 { font-size: 1.1rem; margin-bottom: 0.8rem; }
+    ol, ul { padding-left: 1.3rem; color: #c6c6c6; }
+    li { margin-bottom: 0.5rem; }
+    a.back { color: #a6a6a6; display: inline-block; margin-top: 2.4rem; }
+    [lang-block] { display: none; }
+    html[lang="ru"] [lang-block="ru"], html[lang="en"] [lang-block="en"] { display: block; }
+  </style>
+  <script>
+    (function () {
+      var l = (navigator.language || 'en').toLowerCase().indexOf('ru') === 0 ? 'ru' : 'en';
+      document.documentElement.lang = l;
+    })();
+  </script>
+</head>
+<body>
+  <main>
+    <div lang-block="ru">
+      <img class="logo" src="/app/icon.png" alt="" draggable="false">
+      <h1>MrKronick для Android</h1>
+      <p class="lead">Одно приложение для всех: из России откроется российская версия сайта, из других стран — международная. Уведомления о новых постах и стримах приходят без сервисов Google.</p>
+      <a class="btn" href="/app/mrkronickinstaller.apk" download>Скачать APK</a>
+      <p class="meta">Версия 15.0 · Android 8.0 и новее</p>
+      <p class="meta" id="hash-ru"></p>
+      <section>
+        <h2>Как установить</h2>
+        <ol>
+          <li>Скачайте файл и откройте его.</li>
+          <li>Если телефон спросит, разрешите установку из этого источника (браузера).</li>
+          <li>Нажмите «Установить» и откройте приложение.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Что внутри</h2>
+        <ul>
+          <li>Автоматический выбор версии по стране.</li>
+          <li>Облегчённый режим для слабых телефонов.</li>
+          <li>Уведомления о постах и трансляциях.</li>
+          <li>Проверка обновлений.</li>
+        </ul>
+      </section>
+      <a class="back" href="/">На сайт</a>
+    </div>
+    <div lang-block="en">
+      <img class="logo" src="/app/icon.png" alt="" draggable="false">
+      <h1>MrKronick for Android</h1>
+      <p class="lead">One app for everyone: users in Russia get the Russian site, everyone else gets the international one. Notifications about new posts and streams work without Google services.</p>
+      <a class="btn" href="/app/mrkronickinstaller.apk" download>Download APK</a>
+      <p class="meta">Version 15.0 · Android 8.0 and newer</p>
+      <p class="meta" id="hash-en"></p>
+      <section>
+        <h2>How to install</h2>
+        <ol>
+          <li>Download the file and open it.</li>
+          <li>If asked, allow installs from this source (your browser).</li>
+          <li>Tap Install and open the app.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>What you get</h2>
+        <ul>
+          <li>Site version picked automatically by country.</li>
+          <li>Lite mode for low-end phones.</li>
+          <li>Notifications about posts and streams.</li>
+          <li>Update checks.</li>
+        </ul>
+      </section>
+      <a class="back" href="/">Back to the site</a>
+    </div>
+  </main>
+  <script>
+    fetch('/app/mrkronickinstaller.apk.sha256', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var h = (t || '').trim().split(/\s+/)[0];
+      if (!/^[a-f0-9]{64}$/i.test(h)) return;
+      ['hash-ru', 'hash-en'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = 'SHA-256: ' + h;
+      });
+    }).catch(function () {});
+  </script>
+</body>
+</html>
