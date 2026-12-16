@@ -301,6 +301,21 @@
     .stream-facade { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; background: #0d0d0d; color: #ffffff; border: none; font-family: inherit; font-size: 1.05rem; font-weight: 600; cursor: pointer; }
     .stream-facade i { font-size: 2.6rem; }
     #perfBtn[aria-pressed="true"] { background: #e9e9e9; color: #0a0a0a; }
+
+    :root { --g-fill: linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.025)); --g-line: rgba(255,255,255,0.15); --g-hi: inset 0 1px 0 rgba(255,255,255,0.24), inset 0 -1px 0 rgba(255,255,255,0.04); --g-blur: blur(22px) saturate(1.7); }
+    body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(46vmax 46vmax at 12% 8%, rgba(76,141,255,0.17), transparent 62%), radial-gradient(40vmax 40vmax at 92% 26%, rgba(155,107,255,0.14), transparent 62%), radial-gradient(52vmax 52vmax at 48% 100%, rgba(46,216,163,0.10), transparent 64%); }
+    .project-card, .social-card, .quote-block, .glass-panel, .stream-schedule, .faq-item, .snow-panel, .post-card, .notify-banner, .notif-modal-inner, .cookie-banner, .sticky-header { background: radial-gradient(280px circle at var(--mx, 50%) var(--my, -20%), rgba(255,255,255,0.13), transparent 62%), var(--g-fill); border: 1px solid var(--g-line); box-shadow: var(--g-hi), 0 18px 50px rgba(0,0,0,0.42); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
+    .tab-button, .badge, .btn, .lang-switch, .cat-btn, .social-icon, .snow-toggle, .snow-gear, .back-to-top { background: var(--g-fill); border-color: var(--g-line); box-shadow: var(--g-hi); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
+    .project-card, .social-card, .quote-block, .glass-panel, .faq-item, .post-card, .stream-schedule { transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.35s ease, box-shadow 0.35s ease; }
+    .project-card:hover, .social-card:hover, .post-card:hover, .faq-item:hover { border-color: rgba(120, 165, 255, 0.5); box-shadow: var(--g-hi), 0 0 0 1px rgba(120,165,255,0.18), 0 22px 60px rgba(76,141,255,0.20); }
+    .tab-button:hover, .btn:hover, .cat-btn:hover { border-color: rgba(155,107,255,0.55); box-shadow: var(--g-hi), 0 8px 28px rgba(155,107,255,0.25); }
+    .project-card, .social-card, .quote-block, .glass-panel, .faq-item, .post-card, .stream-schedule, .tab-button, .badge, .btn, .lang-switch, .cat-btn, .social-icon, .snow-toggle, .snow-gear, .back-to-top { -webkit-tap-highlight-color: transparent; }
+    .project-card:active, .social-card:active, .post-card:active, .faq-item:active, .tab-button:active, .btn:active { transform: scale(0.985); }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .project-card, .social-card, .quote-block, .glass-panel, .stream-schedule, .faq-item, .snow-panel, .post-card, .notify-banner, .notif-modal-inner, .cookie-banner, .sticky-header { background: linear-gradient(135deg, rgba(48,48,56,0.94), rgba(22,22,28,0.96)); } }
+    html.lite body::before { background: radial-gradient(60vmax 60vmax at 10% 0%, rgba(76,141,255,0.13), transparent 65%), radial-gradient(60vmax 60vmax at 100% 40%, rgba(155,107,255,0.10), transparent 65%); }
+    html.lite .project-card, html.lite .social-card, html.lite .quote-block, html.lite .glass-panel, html.lite .stream-schedule, html.lite .faq-item, html.lite .snow-panel, html.lite .post-card, html.lite .notify-banner, html.lite .notif-modal-inner, html.lite .cookie-banner, html.lite .sticky-header { background: linear-gradient(135deg, rgba(46,46,54,0.93), rgba(22,22,28,0.95)) !important; border: 1px solid rgba(255,255,255,0.13) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16) !important; }
+    html.lite .tab-button, html.lite .badge, html.lite .btn, html.lite .lang-switch, html.lite .cat-btn, html.lite .social-icon, html.lite .snow-toggle, html.lite .snow-gear, html.lite .back-to-top { background: linear-gradient(135deg, rgba(60,60,70,0.9), rgba(32,32,40,0.92)) !important; border-color: rgba(255,255,255,0.14) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16) !important; }
+    html.lite .project-card:active, html.lite .social-card:active, html.lite .post-card:active, html.lite .faq-item:active, html.lite .tab-button:active, html.lite .btn:active { transform: scale(0.98); transition: transform 0.12s ease; }
   </style>
 </head>
 <body>
@@ -1519,5 +1534,8 @@
       apply(root.classList.contains('lite'), false);
     })();
   </script>
+<script>
+(function(){var r=document.documentElement;if(r.classList.contains('lite')||!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;var sel='.project-card,.social-card,.quote-block,.glass-panel,.faq-item,.post-card,.stream-schedule';var t=0,el=null,x=0,y=0;document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest(sel);if(!c)return;el=c;x=e.clientX;y=e.clientY;if(t)return;t=requestAnimationFrame(function(){t=0;var b=el.getBoundingClientRect();el.style.setProperty('--mx',(x-b.left)+'px');el.style.setProperty('--my',(y-b.top)+'px')})},{passive:true})})();
+</script>
 </body>
 </html>
